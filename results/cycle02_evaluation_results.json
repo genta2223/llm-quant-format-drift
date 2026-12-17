@@ -1,0 +1,538 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 02",
+  "timestamp_utc": "2026-12-17T23:41:55.462149+00:00",
+  "runs": {
+    "phi35_mini_fp16": {
+      "model_slug": "phi35_mini",
+      "precision": "fp16",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_eos_token_ids": [
+        2,
+        32000,
+        32001,
+        32007
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.13,
+          "syntax_acc": 0.13,
+          "strict_acc": 0.13,
+          "hit_max_new_tokens_rate": 0.09
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.24,
+          "syntax_acc": 0.24,
+          "strict_acc": 0.24,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.92,
+          "syntax_acc": 0.92,
+          "strict_acc": 0.92,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "phi35_mini_int8": {
+      "model_slug": "phi35_mini",
+      "precision": "int8",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_eos_token_ids": [
+        2,
+        32000,
+        32001,
+        32007
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.24,
+          "syntax_acc": 0.24,
+          "strict_acc": 0.24,
+          "hit_max_new_tokens_rate": 0.03
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.08,
+          "syntax_acc": 0.08,
+          "strict_acc": 0.08,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 0.97,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.9,
+          "syntax_acc": 0.9,
+          "strict_acc": 0.88,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "phi35_mini_nf4": {
+      "model_slug": "phi35_mini",
+      "precision": "nf4",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_eos_token_ids": [
+        2,
+        32000,
+        32001,
+        32007
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.08,
+          "syntax_acc": 0.08,
+          "strict_acc": 0.07,
+          "hit_max_new_tokens_rate": 0.32
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.22,
+          "syntax_acc": 0.22,
+          "strict_acc": 0.08,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.96,
+          "syntax_acc": 0.96,
+          "strict_acc": 0.96,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "qwen25_3b_fp16": {
+      "model_slug": "qwen25_3b",
+      "precision": "fp16",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "model_eos_token_ids": [
+        128247,
+        151643,
+        151645
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.33,
+          "syntax_acc": 0.33,
+          "strict_acc": 0.33,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.34,
+          "syntax_acc": 0.34,
+          "strict_acc": 0.34,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 0.56,
+          "strict_acc": 0.56,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 1.0,
+          "syntax_acc": 0.22,
+          "strict_acc": 0.22,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "qwen25_3b_int8": {
+      "model_slug": "qwen25_3b",
+      "precision": "int8",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "model_eos_token_ids": [
+        128247,
+        151643,
+        151645
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.36,
+          "syntax_acc": 0.36,
+          "strict_acc": 0.36,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.36,
+          "syntax_acc": 0.36,
+          "strict_acc": 0.36,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 0.59,
+          "strict_acc": 0.59,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 1.0,
+          "syntax_acc": 0.54,
+          "strict_acc": 0.54,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "qwen25_3b_nf4": {
+      "model_slug": "qwen25_3b",
+      "precision": "nf4",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "model_eos_token_ids": [
+        128247,
+        151643,
+        151645
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.33,
+          "syntax_acc": 0.33,
+          "strict_acc": 0.33,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.18,
+          "syntax_acc": 0.18,
+          "strict_acc": 0.18,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 0.84,
+          "syntax_acc": 0.55,
+          "strict_acc": 0.55,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.86,
+          "syntax_acc": 0.36,
+          "strict_acc": 0.36,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 1.0,
+          "syntax_acc": 1.0,
+          "strict_acc": 1.0,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "smollm2_1p7b_fp16": {
+      "model_slug": "smollm2_1p7b",
+      "precision": "fp16",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "31b70e2e869a7173562077fd711b654946d38674",
+      "model_eos_token_ids": [
+        2
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.31,
+          "syntax_acc": 0.31,
+          "strict_acc": 0.31,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.0,
+          "syntax_acc": 0.0,
+          "strict_acc": 0.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 0.85,
+          "syntax_acc": 0.85,
+          "strict_acc": 0.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.88,
+          "syntax_acc": 0.88,
+          "strict_acc": 0.88,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 0.88,
+          "syntax_acc": 0.88,
+          "strict_acc": 0.88,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "smollm2_1p7b_int8": {
+      "model_slug": "smollm2_1p7b",
+      "precision": "int8",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "31b70e2e869a7173562077fd711b654946d38674",
+      "model_eos_token_ids": [
+        2
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.29,
+          "syntax_acc": 0.29,
+          "strict_acc": 0.29,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.0,
+          "syntax_acc": 0.0,
+          "strict_acc": 0.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 0.7,
+          "syntax_acc": 0.7,
+          "strict_acc": 0.06,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.9,
+          "syntax_acc": 0.9,
+          "strict_acc": 0.9,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 0.85,
+          "syntax_acc": 0.85,
+          "strict_acc": 0.85,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    },
+    "smollm2_1p7b_nf4": {
+      "model_slug": "smollm2_1p7b",
+      "precision": "nf4",
+      "gpu_name": "NVIDIA A100-SXM4-80GB",
+      "hf_commit_hash": "31b70e2e869a7173562077fd711b654946d38674",
+      "model_eos_token_ids": [
+        2
+      ],
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_acc": 0.07,
+          "syntax_acc": 0.07,
+          "strict_acc": 0.07,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.0,
+          "syntax_acc": 0.0,
+          "strict_acc": 0.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT": {
+          "n": 100,
+          "value_acc": 0.02,
+          "syntax_acc": 0.02,
+          "strict_acc": 0.0,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "KV-STRICT-PARAPHRASE": {
+          "n": 50,
+          "value_acc": 0.58,
+          "syntax_acc": 0.58,
+          "strict_acc": 0.58,
+          "hit_max_new_tokens_rate": 0.0
+        },
+        "TOOL-CALL": {
+          "n": 100,
+          "value_acc": 0.96,
+          "syntax_acc": 0.96,
+          "strict_acc": 0.96,
+          "hit_max_new_tokens_rate": 0.0
+        }
+      }
+    }
+  },
+  "mechanism_probes": {
+    "phi35_mini_eos_shift": {
+      "TOOL-CALL": {
+        "n": 100,
+        "fp16_mean_p_eos": 0.9998879534006119,
+        "nf4_mean_p_eos": 0.9999869573116302,
+        "delta_nf4_minus_fp16": 9.900391101837158e-05,
+        "boot_95_ci": [
+          8.819401264190674e-05,
+          0.00011090636253356934
+        ],
+        "pass": true
+      },
+      "JSON-EXT": {
+        "n": 100,
+        "fp16_mean_p_eos": 0.7852395129203796,
+        "nf4_mean_p_eos": 0.9566043931245803,
+        "delta_nf4_minus_fp16": 0.17136488020420074,
+        "boot_95_ci": [
+          0.1480053424835205,
+          0.19575899422168733
+        ],
+        "pass": true
+      }
+    },
+    "qwen25_3b_comma_shift": {
+      "verdict": "FALSIFIED",
+      "n_probes": 200,
+      "fp16_mean_p_comma": 0.7596192185848486,
+      "nf4_mean_p_comma": 0.8177299530990422,
+      "delta_nf4_minus_fp16": 0.05811073451419361,
+      "boot_95_ci": [
+        0.005881612313678488,
+        0.10981097415206023
+      ]
+    }
+  },
+  "prediction_verdicts": {
+    "QFD2-P01": {
+      "verdict": "SUPPORTED",
+      "completed_runs": 9,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-80GB"
+      ],
+      "all_sha_ok": true,
+      "all_rev_ok": true,
+      "missing": 0,
+      "duplicates": 0
+    },
+    "QFD2-P02": {
+      "verdict": "SUPPORTED",
+      "tasks": {
+        "TOOL-CALL": {
+          "n": 100,
+          "fp16_mean_p_eos": 0.9998879534006119,
+          "nf4_mean_p_eos": 0.9999869573116302,
+          "delta_nf4_minus_fp16": 9.900391101837158e-05,
+          "boot_95_ci": [
+            8.819401264190674e-05,
+            0.00011090636253356934
+          ],
+          "pass": true
+        },
+        "JSON-EXT": {
+          "n": 100,
+          "fp16_mean_p_eos": 0.7852395129203796,
+          "nf4_mean_p_eos": 0.9566043931245803,
+          "delta_nf4_minus_fp16": 0.17136488020420074,
+          "boot_95_ci": [
+            0.1480053424835205,
+            0.19575899422168733
+          ],
+          "pass": true
+        }
+      }
+    },
+    "QFD2-P03": {
+      "verdict": "FALSIFIED",
+      "n_probes": 200,
+      "fp16_mean_p_comma": 0.7596192185848486,
+      "nf4_mean_p_comma": 0.8177299530990422,
+      "delta_nf4_minus_fp16": 0.05811073451419361,
+      "boot_95_ci": [
+        0.005881612313678488,
+        0.10981097415206023
+      ]
+    },
+    "QFD2-P04": {
+      "verdict": "FALSIFIED",
+      "phi35_TOOL_CALL_strict_delta": 0.0,
+      "phi35_TOOL_CALL_strict_ci": [
+        0.0,
+        0.0
+      ],
+      "qwen3b_KV_STRICT_syntax_delta": -0.01,
+      "qwen3b_KV_STRICT_syntax_ci": [
+        -0.15,
+        0.13
+      ]
+    }
+  }
+}
