@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 01 (Quantization Format Drift)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-17T16:12:00+00:00",
+  "allowed_verdicts": ["SUPPORTED", "FALSIFIED", "INCONCLUSIVE", "NOT_TESTED", "INVALIDATED_BY_CONFOUND"],
+  "predictions": [
+    {
+      "id": "QFD-P01",
+      "hypothesis": "Execution Integrity & Matched GPU Verification",
+      "statement": "All 12 (model, precision) runs complete 600 prompts each (7,200 total records) on a single matched GPU type, with pinned revision SHA recorded, dataset SHA-256 matching, 0 missing prompts, and 0 duplicates.",
+      "threshold": {
+        "required_runs": 12,
+        "required_items_per_run": 600,
+        "require_single_gpu_type": true,
+        "require_dataset_sha256_match": true,
+        "require_revision_recorded": true,
+        "max_missing": 0,
+        "max_duplicates": 0
+      }
+    },
+    {
+      "id": "QFD-P02",
+      "hypothesis": "Format Drift Dominates Strict Accuracy Drops Under NF4",
+      "statement": "Across all (model, task) cells where NF4 lowers Strict Compliance by >= 0.05 relative to fp16, in a majority (> 50%) of those cells, Format Drift Gap expansion (Delta(Parsed - Strict)) accounts for >= 50% of the Strict Compliance drop.",
+      "threshold": {
+        "min_strict_drop_to_qualify": 0.05,
+        "min_drift_share_within_cell": 0.50,
+        "min_qualifying_cell_fraction": 0.500001
+      }
+    },
+    {
+      "id": "QFD-P03",
+      "hypothesis": "Cross-Family Precision Ordering (NF4 > fp16 Drift Gap)",
+      "statement": "Mean Format Drift Gap (Parsed - Strict) is strictly larger under nf4 than fp16 in at least 2 distinct model families (with int8 intermediate behavior recorded exploratorily).",
+      "threshold": {
+        "min_families_with_nf4_gt_fp16": 2,
+        "min_gap_increase": 0.01
+      }
+    },
+    {
+      "id": "QFD-P04",
+      "hypothesis": "Cross-Task Generality Beyond KV-STRICT",
+      "statement": "Quantization format drift (NF4 Format Drift Gap >= fp16 Format Drift Gap + 0.03, or NF4 pure format drift rate >= 0.05) occurs in at least one practical JSON task (JSON-EXT or TOOL-CALL), driven by markdown_fence or extra_prefix amplification.",
+      "threshold": {
+        "practical_tasks": ["JSON-EXT", "TOOL-CALL"],
+        "min_gap_increase": 0.03,
+        "min_nf4_drift_rate": 0.05
+      }
+    }
+  ]
+}

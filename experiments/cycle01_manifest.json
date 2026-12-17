@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 01 (Overnight Quantization Format Drift Benchmark)",
+  "timestamp_utc": "2026-12-17T16:12:00+00:00",
+  "dataset_path": "data/cycle01_prompts.json.gz",
+  "dataset_sha256": "a417ba9c1526c2bffc19a0eeaa5811082fe141526192198a533511c1b27f1d5a",
+  "total_prompts_per_run": 600,
+  "tasks": ["JSON-EXT", "KV-STRICT", "TOOL-CALL"],
+  "shots": [0, 4],
+  "precisions": ["fp16", "int8", "nf4"],
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 96,
+    "default_batch_size": 32
+  },
+  "execution_order": ["smollm2_1p7b", "qwen25_3b", "phi35_mini", "qwen25_7b"],
+  "total_runs": 12,
+  "total_inference_records": 7200,
+  "models": [
+    {
+      "slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "family": "SmolLM2",
+      "pinned_revision": "31b70e2e869a7173562077fd711b654946d38674",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "pinned_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "family": "Qwen2.5",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "gated": false,
+      "trust_remote_code": false
+    }
+  ]
+}
