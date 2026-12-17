@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 02 (Teacher-Forcing Logit Probing & Held-Out Replication)",
+  "lock_status": "LOCKED_BEFORE_EXECUTION",
+  "locked_timestamp_utc": "2026-12-17T23:22:00+00:00",
+  "allowed_verdicts": ["SUPPORTED", "FALSIFIED", "INCONCLUSIVE", "NOT_TESTED", "INVALIDATED_BY_CONFOUND"],
+  "predictions": [
+    {
+      "id": "QFD2-P01",
+      "hypothesis": "Execution Integrity & Matched GPU / Stop-Token Telemetry",
+      "statement": "All 9 (model, precision) runs complete 400 free-generation records plus matched-prefix teacher-forcing logit probes on a single GPU type, with pinned revision SHA and dataset SHA-256 matching, 0 missing prompts, 0 duplicates, and stop-token/EOS telemetry recorded.",
+      "threshold": {
+        "required_runs": 9,
+        "required_items_per_run": 400,
+        "require_single_gpu_type": true,
+        "require_dataset_sha256_match": true,
+        "require_revision_match": true,
+        "max_missing": 0,
+        "max_duplicates": 0
+      }
+    },
+    {
+      "id": "QFD2-P02",
+      "hypothesis": "EOS/EOT Probability Shift Hypothesis (phi35_mini)",
+      "statement": "On held-out TOOL-CALL (100 items) AND JSON-EXT (100 items), teacher-forcing P(EOS/EOT) immediately after the closing brace `}` increases under nf4 relative to fp16 for phi35_mini, with paired bootstrap 95% CI lower bound strictly > 0 on BOTH tasks.",
+      "threshold": {
+        "model": "phi35_mini",
+        "tasks": ["TOOL-CALL", "JSON-EXT"],
+        "require_ci_lower_gt_zero_both": true
+      }
+    },
+    {
+      "id": "QFD2-P03",
+      "hypothesis": "Delimiter Token Probability Shift Hypothesis (qwen25_3b)",
+      "statement": "On held-out KV-STRICT (100 items x 2 delimiter positions = 200 probes), teacher-forcing P(starts_with_comma) immediately after field values decreases under nf4 relative to fp16 for qwen25_3b, with paired bootstrap 95% CI upper bound strictly < 0.",
+      "threshold": {
+        "model": "qwen25_3b",
+        "task": "KV-STRICT",
+        "require_ci_upper_lt_zero": true
+      }
+    },
+    {
+      "id": "QFD2-P04",
+      "hypothesis": "Independent Held-Out Bidirectional Replication",
+      "statement": "On held-out K=0 prompts, phi35_mini (TOOL-CALL) exhibits Strict improvement >= +0.05 (95% CI lower > 0) AND qwen25_3b (KV-STRICT) exhibits Syntax degradation <= -0.05 (95% CI upper < 0) simultaneously under nf4 vs fp16.",
+      "threshold": {
+        "phi_model": "phi35_mini",
+        "phi_task": "TOOL-CALL",
+        "phi_min_strict_gain": 0.05,
+        "qwen_model": "qwen25_3b",
+        "qwen_task": "KV-STRICT",
+        "qwen_max_syntax_delta": -0.05
+      }
+    }
+  ]
+}

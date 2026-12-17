@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 02 (Teacher-Forcing Logit Probing & Held-Out Mechanism Replication)",
+  "timestamp_utc": "2026-12-17T23:22:00+00:00",
+  "dataset_path": "data/cycle02_heldout_prompts.json.gz",
+  "dataset_sha256": "764cc1bbc1bedb32f912b45dd35f606c122a7a8ccf2eff52f0d1839480ce9e1a",
+  "total_prompts_per_run": 400,
+  "tasks": ["JSON-EXT", "JSON-EXT-PARAPHRASE", "KV-STRICT", "KV-STRICT-PARAPHRASE", "TOOL-CALL"],
+  "precisions": ["fp16", "int8", "nf4"],
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 96,
+    "default_batch_size": 32
+  },
+  "execution_order": ["phi35_mini", "qwen25_3b", "smollm2_1p7b"],
+  "total_runs": 9,
+  "total_free_gen_records": 3600,
+  "models": [
+    {
+      "slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "pinned_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "family": "SmolLM2",
+      "pinned_revision": "31b70e2e869a7173562077fd711b654946d38674",
+      "gated": false,
+      "trust_remote_code": false
+    }
+  ]
+}
