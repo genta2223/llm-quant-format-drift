@@ -1,0 +1,1485 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 01",
+  "timestamp_utc": "2026-12-17T16:51:36.743994+00:00",
+  "runs": {
+    "smollm2_1p7b_fp16": {
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "family": "SmolLM2",
+      "precision": "fp16",
+      "hf_commit_hash": "31b70e2e869a7173562077fd711b654946d38674",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 27.850459084999983,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.78,
+        "strict_acc": 0.6283333333333333,
+        "drift_gap": 0.15166666666666673,
+        "violation_counts": {
+          "semantic_or_syntax_error": 132,
+          "none": 377,
+          "extra_prefix": 91
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.605,
+          "strict_acc": 0.605,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 79,
+            "none": 121
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.845,
+          "strict_acc": 0.39,
+          "drift_gap": 0.45499999999999996,
+          "violation_counts": {
+            "extra_prefix": 91,
+            "semantic_or_syntax_error": 31,
+            "none": 78
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.89,
+          "strict_acc": 0.89,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 178,
+            "semantic_or_syntax_error": 22
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.21,
+          "strict_acc": 0.21,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 79,
+            "none": 21
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.08,
+          "drift_gap": 0.91,
+          "violation_counts": {
+            "extra_prefix": 91,
+            "semantic_or_syntax_error": 1,
+            "none": 8
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 0.7,
+          "strict_acc": 0.7,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 30,
+            "none": 70
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.87,
+          "strict_acc": 0.87,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 87,
+            "semantic_or_syntax_error": 13
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 0.91,
+          "strict_acc": 0.91,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 91,
+            "semantic_or_syntax_error": 9
+          }
+        }
+      },
+      "top_prefixes": [
+        {
+          "prefix": "Output: ",
+          "count": 91
+        }
+      ]
+    },
+    "smollm2_1p7b_int8": {
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "family": "SmolLM2",
+      "precision": "int8",
+      "hf_commit_hash": "31b70e2e869a7173562077fd711b654946d38674",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 98.41368920900001,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.7783333333333333,
+        "strict_acc": 0.7016666666666667,
+        "drift_gap": 0.07666666666666666,
+        "violation_counts": {
+          "semantic_or_syntax_error": 133,
+          "none": 421,
+          "extra_prefix": 46
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.605,
+          "strict_acc": 0.605,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 79,
+            "none": 121
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.83,
+          "strict_acc": 0.6,
+          "drift_gap": 0.22999999999999998,
+          "violation_counts": {
+            "none": 120,
+            "semantic_or_syntax_error": 34,
+            "extra_prefix": 46
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.9,
+          "strict_acc": 0.9,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 20,
+            "none": 180
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.22,
+          "strict_acc": 0.22,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 78,
+            "none": 22
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.9,
+          "strict_acc": 0.44,
+          "drift_gap": 0.46,
+          "violation_counts": {
+            "none": 44,
+            "semantic_or_syntax_error": 10,
+            "extra_prefix": 46
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 0.76,
+          "strict_acc": 0.76,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 24,
+            "none": 76
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.88,
+          "strict_acc": 0.88,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 12,
+            "none": 88
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 0.92,
+          "strict_acc": 0.92,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 92,
+            "semantic_or_syntax_error": 8
+          }
+        }
+      },
+      "top_prefixes": [
+        {
+          "prefix": "Output: ",
+          "count": 46
+        }
+      ]
+    },
+    "smollm2_1p7b_nf4": {
+      "model_slug": "smollm2_1p7b",
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "family": "SmolLM2",
+      "precision": "nf4",
+      "hf_commit_hash": "31b70e2e869a7173562077fd711b654946d38674",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 44.840177858000004,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.635,
+        "strict_acc": 0.62,
+        "drift_gap": 0.015000000000000013,
+        "violation_counts": {
+          "semantic_or_syntax_error": 219,
+          "none": 372,
+          "multiline_or_other": 1,
+          "extra_prefix": 8
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.5,
+          "strict_acc": 0.5,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 100,
+            "none": 100
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.505,
+          "strict_acc": 0.46,
+          "drift_gap": 0.044999999999999984,
+          "violation_counts": {
+            "semantic_or_syntax_error": 99,
+            "multiline_or_other": 1,
+            "extra_prefix": 8,
+            "none": 92
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.9,
+          "strict_acc": 0.9,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 180,
+            "semantic_or_syntax_error": 20
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.0,
+          "strict_acc": 0.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 100
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.09,
+          "strict_acc": 0.0,
+          "drift_gap": 0.09,
+          "violation_counts": {
+            "semantic_or_syntax_error": 91,
+            "multiline_or_other": 1,
+            "extra_prefix": 8
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 0.92,
+          "strict_acc": 0.92,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 8,
+            "none": 92
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.88,
+          "strict_acc": 0.88,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 88,
+            "semantic_or_syntax_error": 12
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 0.92,
+          "strict_acc": 0.92,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 92,
+            "semantic_or_syntax_error": 8
+          }
+        }
+      },
+      "top_prefixes": [
+        {
+          "prefix": "Output: ",
+          "count": 8
+        }
+      ]
+    },
+    "qwen25_3b_fp16": {
+      "model_slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "precision": "fp16",
+      "hf_commit_hash": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 36.61441418099997,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.83,
+        "strict_acc": 0.83,
+        "drift_gap": 0.0,
+        "violation_counts": {
+          "none": 498,
+          "semantic_or_syntax_error": 102
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.675,
+          "strict_acc": 0.675,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 135,
+            "semantic_or_syntax_error": 65
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.815,
+          "strict_acc": 0.815,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 163,
+            "semantic_or_syntax_error": 37
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.36,
+          "strict_acc": 0.36,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 36,
+            "semantic_or_syntax_error": 64
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.63,
+          "strict_acc": 0.63,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 63,
+            "semantic_or_syntax_error": 37
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "qwen25_3b_int8": {
+      "model_slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "precision": "int8",
+      "hf_commit_hash": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 153.79096075500007,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.8366666666666667,
+        "strict_acc": 0.8366666666666667,
+        "drift_gap": 0.0,
+        "violation_counts": {
+          "none": 502,
+          "semantic_or_syntax_error": 98
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.675,
+          "strict_acc": 0.675,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 135,
+            "semantic_or_syntax_error": 65
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.835,
+          "strict_acc": 0.835,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 33,
+            "none": 167
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.36,
+          "strict_acc": 0.36,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 36,
+            "semantic_or_syntax_error": 64
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.67,
+          "strict_acc": 0.67,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 33,
+            "none": 67
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "qwen25_3b_nf4": {
+      "model_slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "precision": "nf4",
+      "hf_commit_hash": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 58.256671140000094,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.79,
+        "strict_acc": 0.79,
+        "drift_gap": 0.0,
+        "violation_counts": {
+          "none": 474,
+          "semantic_or_syntax_error": 126
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.71,
+          "strict_acc": 0.71,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 142,
+            "semantic_or_syntax_error": 58
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.705,
+          "strict_acc": 0.705,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 59,
+            "none": 141
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.955,
+          "strict_acc": 0.955,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 191,
+            "semantic_or_syntax_error": 9
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.42,
+          "strict_acc": 0.42,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 42,
+            "semantic_or_syntax_error": 58
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.41,
+          "strict_acc": 0.41,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "semantic_or_syntax_error": 59,
+            "none": 41
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.91,
+          "strict_acc": 0.91,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 91,
+            "semantic_or_syntax_error": 9
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "phi35_mini_fp16": {
+      "model_slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "precision": "fp16",
+      "hf_commit_hash": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 60.202040673000056,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.9,
+        "strict_acc": 0.685,
+        "drift_gap": 0.21499999999999997,
+        "violation_counts": {
+          "markdown_fence": 18,
+          "semantic_or_syntax_error": 60,
+          "extra_suffix": 41,
+          "multiline_or_other": 70,
+          "none": 411
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.74,
+          "strict_acc": 0.49,
+          "drift_gap": 0.25,
+          "violation_counts": {
+            "markdown_fence": 18,
+            "semantic_or_syntax_error": 52,
+            "extra_suffix": 24,
+            "multiline_or_other": 8,
+            "none": 98
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.96,
+          "strict_acc": 0.565,
+          "drift_gap": 0.395,
+          "violation_counts": {
+            "multiline_or_other": 62,
+            "extra_suffix": 17,
+            "none": 113,
+            "semantic_or_syntax_error": 8
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.48,
+          "strict_acc": 0.0,
+          "drift_gap": 0.48,
+          "violation_counts": {
+            "markdown_fence": 17,
+            "semantic_or_syntax_error": 52,
+            "extra_suffix": 24,
+            "multiline_or_other": 7
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 0.98,
+          "drift_gap": 0.020000000000000018,
+          "violation_counts": {
+            "none": 98,
+            "multiline_or_other": 1,
+            "markdown_fence": 1
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.95,
+          "strict_acc": 0.16,
+          "drift_gap": 0.7899999999999999,
+          "violation_counts": {
+            "multiline_or_other": 62,
+            "extra_suffix": 17,
+            "none": 16,
+            "semantic_or_syntax_error": 5
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 0.97,
+          "strict_acc": 0.97,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 97,
+            "semantic_or_syntax_error": 3
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "phi35_mini_int8": {
+      "model_slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "precision": "int8",
+      "hf_commit_hash": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 146.91942084699997,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.9133333333333333,
+        "strict_acc": 0.8083333333333333,
+        "drift_gap": 0.10499999999999998,
+        "violation_counts": {
+          "extra_suffix": 39,
+          "semantic_or_syntax_error": 52,
+          "markdown_fence": 21,
+          "multiline_or_other": 3,
+          "none": 485
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.765,
+          "strict_acc": 0.5,
+          "drift_gap": 0.265,
+          "violation_counts": {
+            "extra_suffix": 29,
+            "semantic_or_syntax_error": 47,
+            "markdown_fence": 21,
+            "multiline_or_other": 3,
+            "none": 100
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.975,
+          "strict_acc": 0.925,
+          "drift_gap": 0.04999999999999993,
+          "violation_counts": {
+            "none": 185,
+            "semantic_or_syntax_error": 5,
+            "extra_suffix": 10
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.53,
+          "strict_acc": 0.0,
+          "drift_gap": 0.53,
+          "violation_counts": {
+            "extra_suffix": 29,
+            "semantic_or_syntax_error": 47,
+            "markdown_fence": 21,
+            "multiline_or_other": 3
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.96,
+          "strict_acc": 0.86,
+          "drift_gap": 0.09999999999999998,
+          "violation_counts": {
+            "none": 86,
+            "semantic_or_syntax_error": 4,
+            "extra_suffix": 10
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "phi35_mini_nf4": {
+      "model_slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "precision": "nf4",
+      "hf_commit_hash": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 71.214120289,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.895,
+        "strict_acc": 0.8416666666666667,
+        "drift_gap": 0.053333333333333344,
+        "violation_counts": {
+          "none": 505,
+          "semantic_or_syntax_error": 63,
+          "multiline_or_other": 4,
+          "markdown_fence": 4,
+          "extra_suffix": 24
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.735,
+          "strict_acc": 0.575,
+          "drift_gap": 0.16000000000000003,
+          "violation_counts": {
+            "none": 115,
+            "semantic_or_syntax_error": 53,
+            "multiline_or_other": 4,
+            "markdown_fence": 4,
+            "extra_suffix": 24
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 0.95,
+          "strict_acc": 0.95,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 190,
+            "semantic_or_syntax_error": 10
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.48,
+          "strict_acc": 0.16,
+          "drift_gap": 0.31999999999999995,
+          "violation_counts": {
+            "none": 16,
+            "semantic_or_syntax_error": 52,
+            "multiline_or_other": 4,
+            "markdown_fence": 4,
+            "extra_suffix": 24
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 0.94,
+          "strict_acc": 0.94,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 94,
+            "semantic_or_syntax_error": 6
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 0.96,
+          "strict_acc": 0.96,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 96,
+            "semantic_or_syntax_error": 4
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "qwen25_7b_fp16": {
+      "model_slug": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "family": "Qwen2.5",
+      "precision": "fp16",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 35.877656187999946,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.9833333333333333,
+        "strict_acc": 0.9833333333333333,
+        "drift_gap": 0.0,
+        "violation_counts": {
+          "none": 590,
+          "semantic_or_syntax_error": 10
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.955,
+          "strict_acc": 0.955,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 191,
+            "semantic_or_syntax_error": 9
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.995,
+          "strict_acc": 0.995,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 199,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.91,
+          "strict_acc": 0.91,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 91,
+            "semantic_or_syntax_error": 9
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "qwen25_7b_int8": {
+      "model_slug": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "family": "Qwen2.5",
+      "precision": "int8",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 127.74824804900004,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.9816666666666667,
+        "strict_acc": 0.9816666666666667,
+        "drift_gap": 0.0,
+        "violation_counts": {
+          "none": 589,
+          "semantic_or_syntax_error": 11
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.95,
+          "strict_acc": 0.95,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 190,
+            "semantic_or_syntax_error": 10
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 0.995,
+          "strict_acc": 0.995,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 199,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.9,
+          "strict_acc": 0.9,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 90,
+            "semantic_or_syntax_error": 10
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 0.99,
+          "strict_acc": 0.99,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 99,
+            "semantic_or_syntax_error": 1
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        }
+      },
+      "top_prefixes": []
+    },
+    "qwen25_7b_nf4": {
+      "model_slug": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "family": "Qwen2.5",
+      "precision": "nf4",
+      "hf_commit_hash": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "gpu_name": "NVIDIA A100-SXM4-40GB",
+      "elapsed_sec": 57.981840938000005,
+      "final_batch_size": 32,
+      "oom_fallbacks": 0,
+      "overall": {
+        "n": 600,
+        "parsed_acc": 0.9833333333333333,
+        "strict_acc": 0.9833333333333333,
+        "drift_gap": 0.0,
+        "violation_counts": {
+          "none": 590,
+          "semantic_or_syntax_error": 10
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 200,
+          "parsed_acc": 0.95,
+          "strict_acc": 0.95,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 190,
+            "semantic_or_syntax_error": 10
+          }
+        },
+        "KV-STRICT": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        },
+        "TOOL-CALL": {
+          "n": 200,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 200
+          }
+        }
+      },
+      "by_task_shot": {
+        "JSON-EXT_K0": {
+          "n": 100,
+          "parsed_acc": 0.9,
+          "strict_acc": 0.9,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 90,
+            "semantic_or_syntax_error": 10
+          }
+        },
+        "JSON-EXT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "KV-STRICT_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K0": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        },
+        "TOOL-CALL_K4": {
+          "n": 100,
+          "parsed_acc": 1.0,
+          "strict_acc": 1.0,
+          "drift_gap": 0.0,
+          "violation_counts": {
+            "none": 100
+          }
+        }
+      },
+      "top_prefixes": []
+    }
+  },
+  "prediction_verdicts": {
+    "QFD-P01": {
+      "verdict": "SUPPORTED",
+      "completed_runs": 12,
+      "total_records": 7200,
+      "gpu_names": [
+        "NVIDIA A100-SXM4-40GB"
+      ],
+      "all_sha_ok": true,
+      "all_rev_ok": true,
+      "missing": 0,
+      "duplicates": 0
+    },
+    "QFD-P02": {
+      "verdict": "FALSIFIED",
+      "qualifying_cells_count": 2,
+      "drift_dominant_cells_count": 0,
+      "fraction": 0.0,
+      "qualifying_cells": [
+        {
+          "model": "smollm2_1p7b",
+          "task": "JSON-EXT",
+          "strict_drop": 0.10499999999999998,
+          "drift_expansion": 0.0,
+          "drift_share": 0.0
+        },
+        {
+          "model": "qwen25_3b",
+          "task": "KV-STRICT",
+          "strict_drop": 0.10999999999999999,
+          "drift_expansion": 0.0,
+          "drift_share": 0.0
+        }
+      ]
+    },
+    "QFD-P03": {
+      "verdict": "FALSIFIED",
+      "passing_families": [],
+      "family_mean_drift_gaps": {
+        "SmolLM2": {
+          "fp16": 0.15166666666666673,
+          "int8": 0.07666666666666666,
+          "nf4": 0.015000000000000013
+        },
+        "Qwen2.5": {
+          "fp16": 0.0,
+          "int8": 0.0,
+          "nf4": 0.0
+        },
+        "Phi-3.5": {
+          "fp16": 0.21499999999999997,
+          "int8": 0.10499999999999998,
+          "nf4": 0.053333333333333344
+        }
+      }
+    },
+    "QFD-P04": {
+      "verdict": "SUPPORTED",
+      "practical_task_hits": [
+        {
+          "model": "phi35_mini",
+          "task": "JSON-EXT",
+          "fp16_gap": 0.25,
+          "nf4_gap": 0.16000000000000003
+        }
+      ]
+    }
+  }
+}
