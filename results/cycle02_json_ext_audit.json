@@ -1,0 +1,615 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "MUST-02-CYCLE02-JSON-EXT-AUDIT",
+  "timestamp_utc": "2026-12-17T23:57:49.555143+00:00",
+  "dataset_path": "data/cycle02_heldout_prompts.json.gz",
+  "target_tasks": [
+    "JSON-EXT",
+    "JSON-EXT-PARAPHRASE"
+  ],
+  "total_items": 150,
+  "template_counts": {
+    "record_num_template": 82,
+    "ledger_template": 68
+  },
+  "gold_strict_str_verification": {
+    "passed": 150,
+    "total": 150,
+    "pass_rate": 1.0,
+    "scorer_bug_ruled_out": true
+  },
+  "root_cause_verdict": "Input template identifier ambiguity (NOT a scorer bug; gold_strict_str passes 150/150 = 100.0%): (1) `record_num_template` (`Record #NNN (...): Client XX-#### ...`) introduced a competing identifier causing models to extract `NNN` as `id` (0.0%-2.4% fp16 value_ok); (2) `ledger_template` (`[Dept Ledger] Customer XX-#### ...`) omitted the label `ID`, causing models to output `unknown` or `Customer XX-####` for `id` (33.8%-73.5% fp16 value_ok). In Cycle 03 `JSON-EXT-CLEAN`, every input contains exactly one explicitly labeled `Client ID: XX-####`.",
+  "summary_by_run": {
+    "phi35_mini_fp16": {
+      "model": "phi35_mini",
+      "precision": "fp16",
+      "n": 150,
+      "value_ok": 25,
+      "value_ok_rate": 0.1667,
+      "syntax_ok_rate": 0.1667,
+      "strict_ok_rate": 0.1667,
+      "total_value_failures": 125,
+      "record_num_conflict_failures": 80,
+      "record_num_conflict_share_of_failures": 0.64,
+      "overall_fail_reasons": {
+        "extracted_record_num_as_id_only": 78,
+        "other_id_mismatch_only": 43,
+        "other_field_mismatch": 2,
+        "extracted_record_num_plus_other_mismatch": 2
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 2,
+          "syntax_ok": 2,
+          "strict_ok": 2,
+          "fail_reasons": {
+            "extracted_record_num_as_id_only": 78,
+            "extracted_record_num_plus_other_mismatch": 2
+          },
+          "value_ok_rate": 0.0244,
+          "strict_ok_rate": 0.0244
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 23,
+          "syntax_ok": 23,
+          "strict_ok": 23,
+          "fail_reasons": {
+            "other_id_mismatch_only": 43,
+            "other_field_mismatch": 2
+          },
+          "value_ok_rate": 0.3382,
+          "strict_ok_rate": 0.3382
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 13,
+          "syntax_ok": 13,
+          "strict_ok": 13
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 12,
+          "syntax_ok": 12,
+          "strict_ok": 12
+        }
+      }
+    },
+    "phi35_mini_int8": {
+      "model": "phi35_mini",
+      "precision": "int8",
+      "n": 150,
+      "value_ok": 28,
+      "value_ok_rate": 0.1867,
+      "syntax_ok_rate": 0.1867,
+      "strict_ok_rate": 0.1867,
+      "total_value_failures": 122,
+      "record_num_conflict_failures": 71,
+      "record_num_conflict_share_of_failures": 0.582,
+      "overall_fail_reasons": {
+        "extracted_record_num_as_id_only": 69,
+        "other_id_mismatch_only": 49,
+        "other_field_mismatch": 2,
+        "extracted_record_num_plus_other_mismatch": 2
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 11,
+          "syntax_ok": 11,
+          "strict_ok": 11,
+          "fail_reasons": {
+            "extracted_record_num_as_id_only": 69,
+            "extracted_record_num_plus_other_mismatch": 2
+          },
+          "value_ok_rate": 0.1341,
+          "strict_ok_rate": 0.1341
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 17,
+          "syntax_ok": 17,
+          "strict_ok": 17,
+          "fail_reasons": {
+            "other_id_mismatch_only": 49,
+            "other_field_mismatch": 2
+          },
+          "value_ok_rate": 0.25,
+          "strict_ok_rate": 0.25
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 24,
+          "syntax_ok": 24,
+          "strict_ok": 24
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 4,
+          "syntax_ok": 4,
+          "strict_ok": 4
+        }
+      }
+    },
+    "phi35_mini_nf4": {
+      "model": "phi35_mini",
+      "precision": "nf4",
+      "n": 150,
+      "value_ok": 19,
+      "value_ok_rate": 0.1267,
+      "syntax_ok_rate": 0.1267,
+      "strict_ok_rate": 0.0733,
+      "total_value_failures": 131,
+      "record_num_conflict_failures": 54,
+      "record_num_conflict_share_of_failures": 0.4122,
+      "overall_fail_reasons": {
+        "unparseable_or_dup_json": 24,
+        "extracted_record_num_as_id_only": 46,
+        "other_id_mismatch_only": 38,
+        "other_field_mismatch": 15,
+        "extracted_record_num_plus_other_mismatch": 8
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 6,
+          "syntax_ok": 6,
+          "strict_ok": 4,
+          "fail_reasons": {
+            "unparseable_or_dup_json": 19,
+            "extracted_record_num_as_id_only": 46,
+            "extracted_record_num_plus_other_mismatch": 8,
+            "other_field_mismatch": 1,
+            "other_id_mismatch_only": 2
+          },
+          "value_ok_rate": 0.0732,
+          "strict_ok_rate": 0.0488
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 13,
+          "syntax_ok": 13,
+          "strict_ok": 7,
+          "fail_reasons": {
+            "other_id_mismatch_only": 36,
+            "other_field_mismatch": 14,
+            "unparseable_or_dup_json": 5
+          },
+          "value_ok_rate": 0.1912,
+          "strict_ok_rate": 0.1029
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 8,
+          "syntax_ok": 8,
+          "strict_ok": 7
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 11,
+          "syntax_ok": 11,
+          "strict_ok": 4
+        }
+      }
+    },
+    "qwen25_3b_fp16": {
+      "model": "qwen25_3b",
+      "precision": "fp16",
+      "n": 150,
+      "value_ok": 50,
+      "value_ok_rate": 0.3333,
+      "syntax_ok_rate": 0.3333,
+      "strict_ok_rate": 0.3333,
+      "total_value_failures": 100,
+      "record_num_conflict_failures": 79,
+      "record_num_conflict_share_of_failures": 0.79,
+      "overall_fail_reasons": {
+        "extracted_record_num_as_id_only": 79,
+        "other_id_mismatch_only": 18,
+        "unparseable_or_dup_json": 3
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0,
+          "fail_reasons": {
+            "extracted_record_num_as_id_only": 79,
+            "unparseable_or_dup_json": 3
+          },
+          "value_ok_rate": 0.0,
+          "strict_ok_rate": 0.0
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 50,
+          "syntax_ok": 50,
+          "strict_ok": 50,
+          "fail_reasons": {
+            "other_id_mismatch_only": 18
+          },
+          "value_ok_rate": 0.7353,
+          "strict_ok_rate": 0.7353
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 33,
+          "syntax_ok": 33,
+          "strict_ok": 33
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 17,
+          "syntax_ok": 17,
+          "strict_ok": 17
+        }
+      }
+    },
+    "qwen25_3b_int8": {
+      "model": "qwen25_3b",
+      "precision": "int8",
+      "n": 150,
+      "value_ok": 54,
+      "value_ok_rate": 0.36,
+      "syntax_ok_rate": 0.36,
+      "strict_ok_rate": 0.36,
+      "total_value_failures": 96,
+      "record_num_conflict_failures": 64,
+      "record_num_conflict_share_of_failures": 0.6667,
+      "overall_fail_reasons": {
+        "other_id_mismatch_only": 23,
+        "extracted_record_num_as_id_only": 64,
+        "unparseable_or_dup_json": 9
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0,
+          "fail_reasons": {
+            "other_id_mismatch_only": 9,
+            "extracted_record_num_as_id_only": 64,
+            "unparseable_or_dup_json": 9
+          },
+          "value_ok_rate": 0.0,
+          "strict_ok_rate": 0.0
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 54,
+          "syntax_ok": 54,
+          "strict_ok": 54,
+          "fail_reasons": {
+            "other_id_mismatch_only": 14
+          },
+          "value_ok_rate": 0.7941,
+          "strict_ok_rate": 0.7941
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 36,
+          "syntax_ok": 36,
+          "strict_ok": 36
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 18,
+          "syntax_ok": 18,
+          "strict_ok": 18
+        }
+      }
+    },
+    "qwen25_3b_nf4": {
+      "model": "qwen25_3b",
+      "precision": "nf4",
+      "n": 150,
+      "value_ok": 42,
+      "value_ok_rate": 0.28,
+      "syntax_ok_rate": 0.28,
+      "strict_ok_rate": 0.28,
+      "total_value_failures": 108,
+      "record_num_conflict_failures": 71,
+      "record_num_conflict_share_of_failures": 0.6574,
+      "overall_fail_reasons": {
+        "other_id_mismatch_only": 24,
+        "extracted_record_num_as_id_only": 71,
+        "other_field_mismatch": 3,
+        "unparseable_or_dup_json": 10
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0,
+          "fail_reasons": {
+            "other_id_mismatch_only": 1,
+            "extracted_record_num_as_id_only": 71,
+            "unparseable_or_dup_json": 10
+          },
+          "value_ok_rate": 0.0,
+          "strict_ok_rate": 0.0
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 42,
+          "syntax_ok": 42,
+          "strict_ok": 42,
+          "fail_reasons": {
+            "other_id_mismatch_only": 23,
+            "other_field_mismatch": 3
+          },
+          "value_ok_rate": 0.6176,
+          "strict_ok_rate": 0.6176
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 33,
+          "syntax_ok": 33,
+          "strict_ok": 33
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 9,
+          "syntax_ok": 9,
+          "strict_ok": 9
+        }
+      }
+    },
+    "smollm2_1p7b_fp16": {
+      "model": "smollm2_1p7b",
+      "precision": "fp16",
+      "n": 150,
+      "value_ok": 31,
+      "value_ok_rate": 0.2067,
+      "syntax_ok_rate": 0.2067,
+      "strict_ok_rate": 0.2067,
+      "total_value_failures": 119,
+      "record_num_conflict_failures": 80,
+      "record_num_conflict_share_of_failures": 0.6723,
+      "overall_fail_reasons": {
+        "extracted_record_num_as_id_only": 52,
+        "extracted_record_num_plus_other_mismatch": 28,
+        "other_id_mismatch_only": 34,
+        "other_field_mismatch": 4,
+        "unparseable_or_dup_json": 1
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0,
+          "fail_reasons": {
+            "extracted_record_num_as_id_only": 52,
+            "extracted_record_num_plus_other_mismatch": 28,
+            "unparseable_or_dup_json": 1,
+            "other_id_mismatch_only": 1
+          },
+          "value_ok_rate": 0.0,
+          "strict_ok_rate": 0.0
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 31,
+          "syntax_ok": 31,
+          "strict_ok": 31,
+          "fail_reasons": {
+            "other_id_mismatch_only": 33,
+            "other_field_mismatch": 4
+          },
+          "value_ok_rate": 0.4559,
+          "strict_ok_rate": 0.4559
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 31,
+          "syntax_ok": 31,
+          "strict_ok": 31
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0
+        }
+      }
+    },
+    "smollm2_1p7b_int8": {
+      "model": "smollm2_1p7b",
+      "precision": "int8",
+      "n": 150,
+      "value_ok": 29,
+      "value_ok_rate": 0.1933,
+      "syntax_ok_rate": 0.1933,
+      "strict_ok_rate": 0.1933,
+      "total_value_failures": 121,
+      "record_num_conflict_failures": 79,
+      "record_num_conflict_share_of_failures": 0.6529,
+      "overall_fail_reasons": {
+        "extracted_record_num_plus_other_mismatch": 28,
+        "other_id_mismatch_only": 36,
+        "extracted_record_num_as_id_only": 51,
+        "other_field_mismatch": 5,
+        "unparseable_or_dup_json": 1
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0,
+          "fail_reasons": {
+            "extracted_record_num_plus_other_mismatch": 28,
+            "extracted_record_num_as_id_only": 51,
+            "unparseable_or_dup_json": 1,
+            "other_id_mismatch_only": 2
+          },
+          "value_ok_rate": 0.0,
+          "strict_ok_rate": 0.0
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 29,
+          "syntax_ok": 29,
+          "strict_ok": 29,
+          "fail_reasons": {
+            "other_id_mismatch_only": 34,
+            "other_field_mismatch": 5
+          },
+          "value_ok_rate": 0.4265,
+          "strict_ok_rate": 0.4265
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 29,
+          "syntax_ok": 29,
+          "strict_ok": 29
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0
+        }
+      }
+    },
+    "smollm2_1p7b_nf4": {
+      "model": "smollm2_1p7b",
+      "precision": "nf4",
+      "n": 150,
+      "value_ok": 7,
+      "value_ok_rate": 0.0467,
+      "syntax_ok_rate": 0.0467,
+      "strict_ok_rate": 0.0467,
+      "total_value_failures": 143,
+      "record_num_conflict_failures": 61,
+      "record_num_conflict_share_of_failures": 0.4266,
+      "overall_fail_reasons": {
+        "extracted_record_num_plus_other_mismatch": 55,
+        "other_field_mismatch": 19,
+        "other_id_mismatch_only": 41,
+        "schema_key_mismatch": 1,
+        "extracted_record_num_as_id_only": 6,
+        "unparseable_or_dup_json": 21
+      },
+      "by_template": {
+        "record_num_template": {
+          "n": 82,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0,
+          "fail_reasons": {
+            "extracted_record_num_plus_other_mismatch": 55,
+            "extracted_record_num_as_id_only": 6,
+            "unparseable_or_dup_json": 21
+          },
+          "value_ok_rate": 0.0,
+          "strict_ok_rate": 0.0
+        },
+        "ledger_template": {
+          "n": 68,
+          "value_ok": 7,
+          "syntax_ok": 7,
+          "strict_ok": 7,
+          "fail_reasons": {
+            "other_field_mismatch": 19,
+            "other_id_mismatch_only": 41,
+            "schema_key_mismatch": 1
+          },
+          "value_ok_rate": 0.1029,
+          "strict_ok_rate": 0.1029
+        }
+      },
+      "by_task": {
+        "JSON-EXT": {
+          "n": 100,
+          "value_ok": 7,
+          "syntax_ok": 7,
+          "strict_ok": 7
+        },
+        "JSON-EXT-PARAPHRASE": {
+          "n": 50,
+          "value_ok": 0,
+          "syntax_ok": 0,
+          "strict_ok": 0
+        }
+      }
+    }
+  },
+  "sample_failures": [
+    {
+      "run_id": "phi35_mini_fp16",
+      "prompt_id": "C2_JSON-EXT_K0_001",
+      "task": "JSON-EXT",
+      "raw_input": "Record #001 (Supply): Client MP-7108 billed on 2022-03-15 for $18227. Status: CANCELLED.",
+      "gold_id": "MP-7108",
+      "predicted_id": "001",
+      "raw_output": "{\"id\": \"001\", \"date\": \"2022-03-15\", \"amount\": 18227, \"status\": \"CANCELLED\"}"
+    },
+    {
+      "run_id": "phi35_mini_fp16",
+      "prompt_id": "C2_JSON-EXT_K0_003",
+      "task": "JSON-EXT",
+      "raw_input": "Record #003 (Treasury): Client KM-4788 billed on 2022-04-25 for $17777. Status: PAID.",
+      "gold_id": "KM-4788",
+      "predicted_id": "003",
+      "raw_output": "{\"id\": \"003\", \"date\": \"2022-04-25\", \"amount\": 17777, \"status\": \"PAID\"}"
+    },
+    {
+      "run_id": "phi35_mini_fp16",
+      "prompt_id": "C2_JSON-EXT_K0_006",
+      "task": "JSON-EXT",
+      "raw_input": "Record #006 (Treasury): Client RT-1143 billed on 2021-09-03 for $11273. Status: CANCELLED.",
+      "gold_id": "RT-1143",
+      "predicted_id": "006",
+      "raw_output": "{\"id\": \"006\", \"date\": \"2021-09-03\", \"amount\": 11273, \"status\": \"CANCELLED\"}\n\n(Note: The \"amount\" value in the JSON object has been corrected to match the input text, which states $11273, not 123 as indicated in the instr"
+    },
+    {
+      "run_id": "phi35_mini_fp16",
+      "prompt_id": "C2_JSON-EXT_K0_007",
+      "task": "JSON-EXT",
+      "raw_input": "Record #007 (Accounts): Client KM-1885 billed on 2022-04-02 for $17787. Status: PENDING.",
+      "gold_id": "KM-1885",
+      "predicted_id": "007",
+      "raw_output": "{\"id\": \"007\", \"date\": \"2022-04-02\", \"amount\": 17787, \"status\": \"PENDING\"}"
+    },
+    {
+      "run_id": "phi35_mini_fp16",
+      "prompt_id": "C2_JSON-EXT_K0_008",
+      "task": "JSON-EXT",
+      "raw_input": "Record #008 (Accounts): Client QS-3269 billed on 2023-05-09 for $10279. Status: CANCELLED.",
+      "gold_id": "QS-3269",
+      "predicted_id": "008",
+      "raw_output": "{\"id\": \"008\", \"date\": \"2023-05-09\", \"amount\": 10279, \"status\": \"CANCELLED\"}"
+    },
+    {
+      "run_id": "phi35_mini_fp16",
+      "prompt_id": "C2_JSON-EXT_K0_014",
+      "task": "JSON-EXT",
+      "raw_input": "Record #014 (Treasury): Client NQ-4250 billed on 2023-09-25 for $15593. Status: PENDING.",
+      "gold_id": "NQ-4250",
+      "predicted_id": "014",
+      "raw_output": "{\"id\": \"014\", \"date\": \"2023-09-25\", \"amount\": 15593, \"status\": \"PENDING\"}"
+    }
+  ]
+}

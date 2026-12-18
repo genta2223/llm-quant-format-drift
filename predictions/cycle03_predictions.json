@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 03",
+  "locked_before_gpu_execution": true,
+  "timestamp_utc": "2026-12-18T00:05:00+00:00",
+  "dataset_sha256": "0d5302ebe896f79733cd1f62965c6d6e72226427221e1ba216f779f19628c36c",
+  "statistical_protocol": {
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 20261220,
+    "ci_level": 0.95,
+    "multiple_comparison_correction": "Holm-Bonferroni",
+    "alpha": 0.05
+  },
+  "predictions": [
+    {
+      "id": "QFD3-P01",
+      "category": "MUST-02_Clean_Baseline_Validity",
+      "statement": "Under proper_eos and fp16, JSON-EXT-CLEAN value_ok rate is >= 0.85 for all 3 models (phi35_mini, qwen25_3b, qwen25_7b), confirming resolution of the Cycle 02 identifier conflict.",
+      "pass_criterion": "min(value_ok(m, fp16, proper_eos, JSON-EXT-CLEAN) for m in [phi35_mini, qwen25_3b, qwen25_7b]) >= 0.85"
+    },
+    {
+      "id": "QFD3-P02",
+      "category": "MUST-01_StopConfig_Quantization_Interaction",
+      "statement": "On phi35_mini (TOOL-CALL-CLEAN or JSON-EXT-CLEAN), the Difference-in-Differences (DiD) interaction between legacy_eos and proper_eos for nf4 vs fp16 on strict_ok is >= +0.10 with paired bootstrap 95% CI lower bound > 0.",
+      "pass_criterion": "exists task in [TOOL-CALL-CLEAN, JSON-EXT-CLEAN] such that DiD_strict_ok(nf4-fp16; legacy-proper) >= 0.10 and bootstrap_ci95_low > 0"
+    },
+    {
+      "id": "QFD3-P03",
+      "category": "MUST-03_Boundary_vs_Control_Logit_Selectivity",
+      "statement": "Across proper_eos models (phi35_mini, qwen25_3b, qwen25_7b), mean |P_nf4(target) - P_fp16(target)| at structural boundary positions exceeds matched non-boundary content control positions, with item-clustered bootstrap 95% CI lower bound > 0 and Holm-Bonferroni corrected p < 0.05 in >= 2 of 3 models (fp4 direction also recorded).",
+      "pass_criterion": "count(models where delta_abs_shift_nf4(boundary - control) > 0 and cluster_ci95_low > 0 and holm_p < 0.05) >= 2"
+    },
+    {
+      "id": "QFD3-P04",
+      "category": "MUST-03_Boundary_Logit_FreeGen_Coupling",
+      "statement": "Within proper_eos (model, precision, task) cells having >= 10 successes and >= 10 failures on the task's primary compliance axis (syntax_ok for KV-STRICT-CLEAN; strict_ok for JSON-EXT-CLEAN and TOOL-CALL-CLEAN), item-level boundary P(target) correlates positively with free-generation compliance (point-biserial r > 0 and bootstrap 95% CI lower bound > 0 in >= 1 qualifying cell).",
+      "pass_criterion": "exists qualifying cell (n_pass >= 10 and n_fail >= 10) with point_biserial_r > 0 and bootstrap_ci95_low > 0 (or INCONCLUSIVE_NO_VARIANCE if 0 qualifying cells)"
+    }
+  ]
+}

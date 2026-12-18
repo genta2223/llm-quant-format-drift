@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "project": "llm-quant-format-drift",
+  "cycle": "Cycle 03 (MUST-01 Stop-Config Causal Factorial, MUST-02 Clean Held-Out, MUST-03 Boundary-vs-Control Logits & FP4)",
+  "timestamp_utc": "2026-12-18T00:05:00+00:00",
+  "dataset_path": "data/cycle03_clean_prompts.json.gz",
+  "dataset_sha256": "0d5302ebe896f79733cd1f62965c6d6e72226427221e1ba216f779f19628c36c",
+  "total_prompts_per_run": 300,
+  "tasks": ["JSON-EXT-CLEAN", "KV-STRICT-CLEAN", "TOOL-CALL-CLEAN"],
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 96,
+    "default_batch_size": 32
+  },
+  "total_runs": 14,
+  "total_free_gen_records": 4200,
+  "total_tf_probe_runs": 10,
+  "tf_probes_per_run": 700,
+  "models": [
+    {
+      "slug": "phi35_mini",
+      "model_id": "microsoft/Phi-3.5-mini-instruct",
+      "family": "Phi-3.5",
+      "pinned_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "qwen25_3b",
+      "model_id": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "Qwen2.5",
+      "pinned_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "gated": false,
+      "trust_remote_code": false
+    },
+    {
+      "slug": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "family": "Qwen2.5",
+      "pinned_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "gated": false,
+      "trust_remote_code": false
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "phi35_mini_fp16_legacy_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "fp16",
+      "eos_mode": "legacy_eos",
+      "run_tf_probes": false
+    },
+    {
+      "run_id": "phi35_mini_int8_legacy_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "int8",
+      "eos_mode": "legacy_eos",
+      "run_tf_probes": false
+    },
+    {
+      "run_id": "phi35_mini_nf4_legacy_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "nf4",
+      "eos_mode": "legacy_eos",
+      "run_tf_probes": false
+    },
+    {
+      "run_id": "phi35_mini_fp4_legacy_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "fp4",
+      "eos_mode": "legacy_eos",
+      "run_tf_probes": false
+    },
+    {
+      "run_id": "phi35_mini_fp16_proper_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "fp16",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "phi35_mini_int8_proper_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "int8",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "phi35_mini_nf4_proper_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "nf4",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "phi35_mini_fp4_proper_eos",
+      "experiment": "ExpA_StopConfig_Factorial",
+      "model_slug": "phi35_mini",
+      "precision": "fp4",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "qwen25_3b_fp16_proper_eos",
+      "experiment": "ExpB_Boundary_vs_Control_FP4",
+      "model_slug": "qwen25_3b",
+      "precision": "fp16",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "qwen25_3b_nf4_proper_eos",
+      "experiment": "ExpB_Boundary_vs_Control_FP4",
+      "model_slug": "qwen25_3b",
+      "precision": "nf4",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "qwen25_3b_fp4_proper_eos",
+      "experiment": "ExpB_Boundary_vs_Control_FP4",
+      "model_slug": "qwen25_3b",
+      "precision": "fp4",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "qwen25_7b_fp16_proper_eos",
+      "experiment": "ExpB_Boundary_vs_Control_FP4",
+      "model_slug": "qwen25_7b",
+      "precision": "fp16",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "qwen25_7b_nf4_proper_eos",
+      "experiment": "ExpB_Boundary_vs_Control_FP4",
+      "model_slug": "qwen25_7b",
+      "precision": "nf4",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    },
+    {
+      "run_id": "qwen25_7b_fp4_proper_eos",
+      "experiment": "ExpB_Boundary_vs_Control_FP4",
+      "model_slug": "qwen25_7b",
+      "precision": "fp4",
+      "eos_mode": "proper_eos",
+      "run_tf_probes": true
+    }
+  ]
+}
