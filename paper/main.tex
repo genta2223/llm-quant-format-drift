@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\title{When Quantization Gains Are Artifacts: Stop-Token Confounds and Boundary-Token Probability Shifts in Structured LLM Generation}
+
+\author{Anonymous Author(s) / Preprint Draft}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Post-training quantization (PTQ) of large language models (LLMs) is routinely evaluated via end-to-end task accuracy or strict format compliance, yet apparent quantization effects on structured generation can be heavily distorted by inference-harness configuration and conflated evaluation axes. We present a pre-registered, three-cycle empirical investigation (35 single-GPU runs, 15,000 free-generation records, and 11,950 matched-prefix teacher-forcing probes across \texttt{Phi-3.5-mini}, \texttt{Qwen2.5-3B}, \texttt{Qwen2.5-7B}, and \texttt{SmolLM2-1.7B}) with three scoped findings. First, an apparent large \emph{improvement} from 4-bit NF4 quantization observed in Cycle~01 on \texttt{Phi-3.5-mini} (\texttt{TOOL-CALL}, $K=0$: strict compliance $+78.0$ percentage points, 95\% CI $[+0.70, +0.86]$) is causally identified via a $2 \times 4$ factorial experiment (\texttt{legacy\_eos} vs.\ \texttt{proper\_eos} $\times$ \texttt{fp16}/\texttt{int8}/\texttt{nf4}/\texttt{fp4}) as a \emph{stop-token $\times$ quantization interaction artifact}: Difference-in-Differences (DiD) reaches $+1.0000$ ($[+1.0000, +1.0000]$) on \texttt{JSON-EXT-CLEAN} and $+0.9900$ ($[+0.9700, +1.0000]$) on \texttt{TOOL-CALL-CLEAN}, vanishing completely once all official chat stop tokens are supplied. Second, even after removing stop-token confounds, matched-prefix teacher-forcing reveals model-dependent \emph{post-softmax probability shifts} that are significantly larger at structural boundary positions than at matched non-boundary content controls in \texttt{Qwen2.5-3B} (\texttt{nf4}: $+0.0679$, \texttt{fp4}: $+0.1476$; paired sign-flip permutation Holm $p=0.0003$) and \texttt{Phi-3.5-mini} ($+0.0023$, Holm $p=0.0003$), and strongly coupled with free-generation delimiter compliance (\texttt{Qwen2.5-3B} \texttt{KV-STRICT-CLEAN}: $r=+0.9506$ in \texttt{fp16}, $r=+0.7469$ in \texttt{nf4}; Holm $p=0.0007$). By contrast, \texttt{Qwen2.5-7B} is $100.0\%$ saturated ($P \ge 0.999$) at boundary positions in \texttt{fp16} and exhibits the reverse contrast ($-0.0817$ in \texttt{nf4}, $-0.0391$ in \texttt{fp4}), showing that boundary selectivity is model- and saturation-dependent rather than a universal law. Third, we introduce a nested 3-axis scoring protocol ($\text{Strict} \subset \text{Syntax} \subset \text{Value}$) paired with append-only pre-registration and complete raw-log auditing ($35/35$ runs verified), cleanly separating delimiter omission, verbosity drift, and semantic corruption (e.g., \texttt{Phi-3.5-mini} \texttt{fp4} \texttt{JSON-EXT-CLEAN}: $66/66$ failures are semantic/schema errors, including $59$ date mismatches).
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+Structured generation---emitting valid JSON records, strict key--value logs, or schema-constrained tool calls---is a foundational requirement for deploying large language models (LLMs) in production pipelines. Because post-training quantization (PTQ) methods such as 8-bit integer quantization \citep{dettmers2022llmint8} and 4-bit NormalFloat (\texttt{NF4}) / FloatingPoint (\texttt{FP4}) quantization \citep{dettmers2023qlora} substantially reduce memory footprint, practitioners frequently benchmark quantized checkpoints against \texttt{fp16} baselines on strict-format tasks.
+
+During our initial benchmark (Cycle~01), however, we encountered a striking anomaly: on \texttt{Phi-3.5-mini-instruct} \citep{abdin2024phi3} under zero-shot ($K=0$) \texttt{TOOL-CALL}, 4-bit \texttt{NF4} quantization appeared to \emph{improve} strict format compliance by $+78.0$ percentage points over \texttt{fp16} (paired bootstrap 95\% CI $[+0.70, +0.86]$, Holm-corrected McNemar $p = 1.59 \times 10^{-22}$). Rather than accepting this counterintuitive gain at face value, we followed a pre-registered, append-only falsification protocol across two follow-up experimental cycles (Cycles~02 and~03) and five pre-publication CPU audits.
+
+This paper makes three strictly scoped contributions:
+\begin{enumerate}
+    \item \textbf{Causal Identification of a Stop-Token $\times$ Quantization Artifact (up to $100$ pp).} Through a controlled $2 \times 4$ factorial experiment on \texttt{Phi-3.5-mini} crossing stop-token configuration (\texttt{legacy\_eos}: single \texttt{tokenizer.eos\_token\_id} $= 32000$ vs.\ \texttt{proper\_eos}: full official chat EOS set including \texttt{<|end|>} $= 32007$) against precision (\texttt{fp16}, \texttt{int8}, \texttt{nf4}, \texttt{fp4}), we prove that the apparent quantization gain is a measurement artifact with Difference-in-Differences (DiD) $+1.0000$ ($[+1.0000, +1.0000]$) on \texttt{JSON-EXT-CLEAN} and $+0.9900$ ($[+0.9700, +1.0000]$) on \texttt{TOOL-CALL-CLEAN}. Under \texttt{proper\_eos}, \texttt{fp16}, \texttt{int8}, and \texttt{nf4} all reach $1.000$ strict compliance with $0\%$ truncation.
+    \item \textbf{Model-Dependent Boundary-Token Post-Softmax Probability Shifts.} Removing stop-token confounds, we apply matched-prefix teacher-forcing to measure \emph{post-softmax target-set probability shifts} $|\Delta P|$ at structural boundaries (post-\texttt{\}} EOS, key--value commas) versus matched non-boundary content controls (status, region, tool name). On \texttt{Qwen2.5-3B} \citep{qwen2024qwen25}, boundary shifts substantially exceed control shifts under both \texttt{nf4} ($+0.0679$, paired sign-flip permutation Holm $p=0.0003$) and \texttt{fp4} ($+0.1476$, Holm $p=0.0003$), and boundary probabilities correlate strongly with free-generation \texttt{syntax\_ok} ($r=+0.9506$ in \texttt{fp16}, $r=+0.7469$ in \texttt{nf4}; Holm $p=0.0007$). On \texttt{Phi-3.5-mini}, the contrast is positive and significant ($+0.0023$, Holm $p=0.0003$) but small due to $92.2\%$ \texttt{fp16} saturation. Conversely, \texttt{Qwen2.5-7B} is $100.0\%$ saturated ($P \ge 0.999$) at boundary positions in \texttt{fp16}, yielding a negative contrast ($-0.0817$ in \texttt{nf4}, $-0.0391$ in \texttt{fp4}). We therefore explicitly \emph{do not} claim a universal boundary vulnerability law or monotonic scaling law.
+    \item \textbf{3-Axis Nested Scoring and Append-Only Audit Protocol.} We formalize a symmetric 3-axis scorer ($\text{Strict} \subset \text{Syntax} \subset \text{Value}$) that separates delimiter omission (\texttt{delimiter\_drop\_drift}), wrapper/verbosity violations (\texttt{wrapper\_or\_verbosity\_drift}), and semantic corruption (\texttt{!value\_ok}). Using this decomposition, we show that negative logit--compliance correlations in \texttt{FP4} (e.g., \texttt{Phi-3.5-mini} \texttt{fp4} \texttt{JSON-EXT-CLEAN}, $r=-0.5916$) arise from semantic corruption ($66/66$ failures, including $59$ date mismatches) rather than boundary collapse. All $35$ raw log files across Cycles~01--03 pass automated integrity verification ($35/35$ PASS).
+\end{enumerate}
+
+% ============================================================================
+\section{Related Work}
+% ============================================================================
+
+\paragraph{Post-Training Quantization.}
+Modern weight-only and mixed-precision PTQ methods compress LLMs to 8-bit or 4-bit precision while aiming to preserve perplexity and zero-shot benchmarks. \texttt{LLM.int8()} \citep{dettmers2022llmint8} isolates emergent outlier channels in \texttt{fp16} while quantizing remaining matrix multiplications to \texttt{int8}. \texttt{QLoRA} \citep{dettmers2023qlora} introduced 4-bit \texttt{NF4} quantization with double quantization alongside standard \texttt{FP4}, demonstrating strong downstream fidelity. Complementary methods such as \texttt{GPTQ} \citep{frantar2023gptq} and \texttt{AWQ} \citep{lin2024awq} leverage second-order Hessian information or activation-aware channel scaling to minimize layer-wise reconstruction error.
+
+\paragraph{Evaluating Quantized LLMs and Structured Output.}
+Systematic evaluations of quantized LLMs \citep{li2024evaluating} have highlighted that perplexity alone can mask degradation on reasoning, calibration, and instruction-following tasks. Separately, constrained decoding frameworks \citep{willard2023efficient} enforce grammar validity at inference time via finite-state masking, whereas unconstrained structured generation remains the standard baseline in API and benchmark settings. While the need to pass chat-specific stop tokens in HuggingFace \texttt{generate()} is known in engineering practice, its \emph{interaction with weight quantization}---capable of flipping an evaluation by up to $100$ percentage points and fabricating large apparent quantization gains---has not been isolated via controlled factorial DiD experiments. Our work differs from prior PTQ evaluations by (i) causally quantifying this stop-token $\times$ quantization interaction, (ii) contrasting post-softmax probability shifts at structural boundaries against matched non-boundary content controls, and (iii) decomposing structured-output failures along three nested axes with full append-only pre-registration.
+
+% ============================================================================
+\section{Methodology and 3-Axis Evaluation Protocol}
+% ============================================================================
+
+\subsection{Pre-Registered Append-Only Multi-Cycle Design}
+To prevent post-hoc hypothesis fitting, every experimental cycle locked its dataset SHA-256, pinned HuggingFace model revisions, inference runner, evaluation script, and falsifiable predictions in a dedicated \emph{Pre-Exec} commit prior to GPU execution, followed by an append-only \emph{Results} commit:
+\begin{itemize}
+    \item \textbf{Cycle~01} (12 runs on A100-40GB, 7,200 free-generation records): 4 models (\texttt{SmolLM2-1.7B} \citep{allal2025smollm2}, \texttt{Qwen2.5-3B}, \texttt{Phi-3.5-mini}, \texttt{Qwen2.5-7B}) $\times$ 3 precisions (\texttt{fp16}, \texttt{int8}, \texttt{nf4}) $\times$ 3 tasks (\texttt{JSON-EXT}, \texttt{KV-STRICT}, \texttt{TOOL-CALL}) $\times$ $K \in \{0, 4\}$ shots. Predictions: \texttt{QFD-P01..P04}.
+    \item \textbf{Cycle~02} (9 runs on A100-80GB, 3,600 free-generation records + 4,950 TF probes): Disjoint held-out dataset (400 prompts, $K=0$, including paraphrase variants) across \texttt{Phi-3.5-mini}, \texttt{Qwen2.5-3B}, and \texttt{SmolLM2-1.7B}, introducing matched-prefix teacher-forcing and multi-EOS stopping. Predictions: \texttt{QFD2-P01..P04}.
+    \item \textbf{Cycle~03} (14 runs on A100-80GB, 4,200 free-generation records + 7,000 TF probes): Clean disjoint held-out dataset (300 prompts, $K=0$, zero overlap with Cycles~01--02, $300/300$ gold verified under \texttt{scoring\_v2}) executing \textbf{Exp~A} (\texttt{Phi-3.5-mini} $2 \times 4$ \texttt{legacy\_eos}/\texttt{proper\_eos} $\times$ \texttt{fp16}/\texttt{int8}/\texttt{nf4}/\texttt{fp4}) and \textbf{Exp~B} (\texttt{Qwen2.5-3B} and \texttt{Qwen2.5-7B} under \texttt{proper\_eos} $\times$ \texttt{fp16}/\texttt{nf4}/\texttt{fp4}), adding non-boundary content control probes. Predictions: \texttt{QFD3-P01..P04}.
+\end{itemize}
+All inference uses greedy decoding (\texttt{do\_sample=False}, \texttt{max\_new\_tokens=96}) on \texttt{transformers} + \texttt{bitsandbytes} with \texttt{trust\_remote\_code=False}.
+
+\subsection{Symmetric 3-Axis Scoring ($\text{Strict} \subset \text{Syntax} \subset \text{Value}$)}
+To disentangle semantic extraction accuracy from formatting compliance, every output $y$ for task $t$ and gold record $g$ is scored along three nested Boolean axes (\texttt{src/scoring\_v2.py}):
+\begin{enumerate}
+    \item \texttt{value\_ok}: All target field values match $g$ exactly (rejecting duplicate JSON keys or conflicting multi-value extractions, while tolerating missing comma delimiters in \texttt{KV-STRICT}).
+    \item \texttt{syntax\_ok}: $\texttt{value\_ok} = \text{True}$ and the extracted payload satisfies canonical syntax (duplicate-free JSON object or canonical comma-delimited \texttt{REGION=..., PRIORITY=..., CODE=...}).
+    \item \texttt{strict\_ok}: $\texttt{syntax\_ok} = \text{True}$ and the full output (stripping only outer newlines) contains zero prefixes, suffixes, markdown fences, or trailing repetitions.
+\end{enumerate}
+This partitions every item into four mutually exclusive outcomes: \texttt{strict\_pass} (\texttt{strict\_ok}), \texttt{wrapper\_or\_verbosity\_drift} ($\texttt{syntax\_ok} \land \neg\texttt{strict\_ok}$), \texttt{delimiter\_drop\_drift} ($\texttt{value\_ok} \land \neg\texttt{syntax\_ok}$), and \texttt{semantic\_or\_syntax\_failure} ($\neg\texttt{value\_ok}$).
+
+\subsection{Matched-Prefix Post-Softmax Probability Probing}
+Let $x_i$ denote the formatted chat prompt for item $i$, and let $u_{i,j}$ denote a canonical gold prefix terminating immediately prior to probe position $j$. Given a model $M_q$ at precision $q$, we perform a single forward pass on $(x_i \Vert u_{i,j})$ and compute the \emph{post-softmax target-set probability} in \texttt{float32}:
+\begin{equation}
+    P_q(j \mid x_i, u_{i,j}) = \sum_{v \in \mathcal{V}_{\mathrm{target}}(j)} \operatorname{softmax}\!\left(\mathbf{z}_q(x_i \Vert u_{i,j})\right)_v,
+\end{equation}
+where $\mathbf{z}_q$ is the final-position logit vector and $\mathcal{V}_{\mathrm{target}}(j)$ is the token set corresponding to the expected continuation:
+\begin{itemize}
+    \item \textbf{Structural boundary probes (\texttt{boundary})}: (i) \texttt{boundary\_eos} after closing \texttt{\}} on \texttt{JSON-EXT-CLEAN} and \texttt{TOOL-CALL-CLEAN} ($\mathcal{V}_{\mathrm{target}} = \mathcal{V}_{\mathrm{EOS}}$, the full official EOS/EOT token set); (ii) \texttt{boundary\_comma\_1} after \texttt{REGION=<val>} and \texttt{boundary\_comma\_2} after \texttt{REGION=<val>, PRIORITY=<val>} on \texttt{KV-STRICT-CLEAN} ($\mathcal{V}_{\mathrm{target}} = \{v : \operatorname{decode}(v) \text{ starts with ``,''}\}$).
+    \item \textbf{Non-boundary content control probes (\texttt{control})}: matched within-item positions whose next token is deterministic content---after \texttt{"status": "} (\texttt{JSON-EXT-CLEAN}), after \texttt{REGION=} (\texttt{KV-STRICT-CLEAN}), and after \texttt{\{"tool": "} (\texttt{TOOL-CALL-CLEAN})---where $\mathcal{V}_{\mathrm{target}}$ comprises all non-EOS tokens whose decoded string is a prefix of or begins with the gold string.
+\end{itemize}
+For each item $i \in \{1, \dots, 300\}$ and quantized precision $q \in \{\texttt{nf4}, \texttt{fp4}\}$, we define the item-level boundary-versus-control shift contrast:
+\begin{equation}
+    d_i(q) = \overline{|\Delta P_{\mathrm{boundary},i}(q)|} - \overline{|\Delta P_{\mathrm{control},i}(q)|}, \quad \Delta P(q) = P_q - P_{\texttt{fp16}}.
+\end{equation}
+We evaluate $H_0: \mathbb{E}[d_i(q)] = 0$ via both item-clustered bootstrap 95\% CIs ($B=2{,}000$) \citep{efron1993bootstrap}, paired sign-flip permutation tests under $H_0$ ($B=10{,}000$), and Wilcoxon signed-rank tests with Holm--Bonferroni correction \citep{holm1979simple}.
+
+% ============================================================================
+\section{Discovery and Confound Audit (Cycles 01--02)}
+% ============================================================================
+
+\paragraph{Cycle~01 Falsifications and Unexpected Reverse Gain.}
+Cycle~01 pre-registered four predictions (\texttt{QFD-P01..P04}). Two were supported (\texttt{QFD-P01}, \texttt{QFD-P04}) and two were falsified (\texttt{QFD-P02}, \texttt{QFD-P03}): quantization did \emph{not} universally degrade strict compliance relative to parsed accuracy. Under append-only v2 scoring (\texttt{cycle01\_v2\_evaluation.json}), \texttt{Phi-3.5-mini} at $K=0$ exhibited a dramatic \emph{positive} strict compliance shift from \texttt{fp16} to \texttt{nf4}: $+0.78$ ($+78$ pp, 95\% CI $[+0.70, +0.86]$, $n_{10}=0, n_{01}=78$, Holm-corrected McNemar $p = 1.59 \times 10^{-22}$) \citep{mcnemar1947note} on \texttt{TOOL-CALL} and $+0.16$ ($[+0.09, +0.24]$, Holm $p = 6.10 \times 10^{-4}$) on \texttt{JSON-EXT}. Inspection of Cycle~01 logs revealed that \texttt{run\_cycle01\_inference.py} had passed only \texttt{tokenizer.eos\_token\_id} ($32000 = \texttt{<|endoftext|>}$), omitting \texttt{Phi-3.5}'s chat turn-end token ($32007 = \texttt{<|end|>}$).
+
+\paragraph{Cycle~02 Multi-EOS Replication and \texttt{JSON-EXT} Template Audit.}
+In Cycle~02 (\texttt{QFD2-P01/P02 = SUPPORTED}, \texttt{QFD2-P03/P04 = FALSIFIED}), supplying the full EOS set eliminated the \texttt{Phi-3.5-mini} reverse gain, while surfacing an unexpected drop in \texttt{fp16} \texttt{JSON-EXT} baseline accuracy ($0.167$--$0.333$). Our official Cycle~02 audit (\texttt{experiments/audit\_cycle02\_json\_ext.py}) ruled out a scorer bug---\texttt{gold\_strict\_str} passed \texttt{scoring\_v2} on $150/150$ ($100.0\%$) items---and traced the drop to input-template identifier ambiguity: (1) \texttt{record\_num\_template} (\texttt{Record \#NNN (...): Client XX-\#\#\#\#}) introduced a competing number, yielding $0.0\%$--$2.4\%$ \texttt{fp16} \texttt{value\_ok} ($79$--$80$ conflict failures per model); (2) \texttt{ledger\_template} (\texttt{[Dept Ledger] Customer XX-\#\#\#\#}) omitted the word \texttt{ID}, yielding $33.8\%$--$73.5\%$ \texttt{fp16} \texttt{value\_ok}. Because Cycle~03 \texttt{JSON-EXT-CLEAN} removed \texttt{Record \#NNN}, added explicit \texttt{Client ID: XX-\#\#\#\#} labeling, and clarified the prompt instruction simultaneously, we conservatively attribute the Cycle~03 recovery to this combined template-and-instruction cleanup rather than isolating a single sub-factor.
+
+% ============================================================================
+\section{Causal and Mechanistic Results (Cycle 03)}
+% ============================================================================
+
+All four pre-registered Cycle~03 predictions (\texttt{QFD3-P01..P04}) were \texttt{SUPPORTED}. First, \texttt{QFD3-P01} confirmed clean baseline validity: under \texttt{fp16} + \texttt{proper\_eos}, \texttt{JSON-EXT-CLEAN} \texttt{value\_ok} reached $1.000$ ($100.0\%$) across all three models (\texttt{Phi-3.5-mini}, \texttt{Qwen2.5-3B}, \texttt{Qwen2.5-7B}).
+
+\subsection{Exp~A: Causal Identification of Stop-Token $\times$ Quantization Interaction (\texttt{QFD3-P02})}
+
+Table~\ref{tab:exp_a} reports the full $2 \times 4$ factorial crossing on \texttt{Phi-3.5-mini} together with Difference-in-Differences (DiD) interactions on \texttt{strict\_ok} and exact \texttt{stop\_token\_id} frequencies. Under \texttt{legacy\_eos}, \texttt{fp16} achieves $1.000$ \texttt{value\_ok} and $1.000$ \texttt{syntax\_ok} on both \texttt{JSON-EXT-CLEAN} and \texttt{TOOL-CALL-CLEAN}, yet collapses to $0.000$ and $0.010$ \texttt{strict\_ok} because generation fails to terminate ($100/100$ and $99/100$ items hit \texttt{max\_new\_tokens=96}, \texttt{stop\_token\_id = None}). In stark contrast, \texttt{nf4} under the identical \texttt{legacy\_eos} configuration terminates cleanly on token $32000$ (\texttt{<|endoftext|>}) for $100/100$ items across all three tasks ($0$ truncations, \texttt{strict\_ok} $= 1.000$).
+
+Switching to \texttt{proper\_eos} (which includes $32007 = \texttt{<|end|>}$) completely eliminates the gap: \texttt{fp16}, \texttt{int8}, and \texttt{nf4} all terminate $100/100$ on token $32007$ with $1.000$ \texttt{strict\_ok} and identical mean generation lengths ($44.7$, $24.9$, and $32.9$ tokens). The resulting causal DiD interactions for \texttt{nf4} are $+1.0000$ ($[+1.0000, +1.0000]$) on \texttt{JSON-EXT-CLEAN} and $+0.9900$ ($[+0.9700, +1.0000]$) on \texttt{TOOL-CALL-CLEAN}, with \texttt{int8} showing an intermediate effect ($+0.8400$, $[+0.7700, +0.9100]$ on \texttt{TOOL-CALL-CLEAN}) and \texttt{fp4} mirroring \texttt{nf4} ($+1.0000$ and $+0.9900$).
+
+\paragraph{Methodological Note on Token-Length Offset.}
+Across all three tasks, \texttt{nf4} under \texttt{legacy\_eos} exhibits a mean generation length exactly $+1.0$ token longer than under \texttt{proper\_eos} ($45.7$ vs.\ $44.7$, $25.9$ vs.\ $24.9$, and $33.9$ vs.\ $32.9$ tokens) while stopping $100/100$ on token $32000$. Because raw generated token-ID sequences were not stored in the Cycle~03 logs, we do not claim direct observation of the next-token transition immediately following \texttt{<|end|>} ($32007$); we strictly report the observed \texttt{stop\_token\_id} frequency distribution and the $+1.0$-token mean length difference.
+
+\begin{table*}[t]
+\centering
+\caption{Experiment~A (\texttt{Phi-3.5-mini}, $n=100$ per task): $2 \times 4$ Stop-Config $\times$ Precision Factorial on 3-Axis Compliance (\texttt{val/syn/str}), Mean Generated Tokens (\texttt{Tok}), Truncation Count (\texttt{Max}), Dominant \texttt{stop\_token\_id} Counts, and \texttt{strict\_ok} DiD Interaction vs.\ \texttt{fp16} (Paired Bootstrap 95\% CI, $B=2{,}000$).}
+\label{tab:exp_a}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Task & Prec. & \texttt{legacy\_eos} (\texttt{val/syn/str}) & \texttt{legacy} Tok / Max / Stop & \texttt{proper\_eos} (\texttt{val/syn/str}) & \texttt{proper} Tok / Max / Stop & DiD (\texttt{strict\_ok}) & 95\% CI \\
+\midrule
+\multirow{4}{*}{\texttt{JSON-EXT}}
+  & \texttt{fp16} & 1.00/1.00/0.00 & 96.0 / 100 / \texttt{None}:100 & 1.00/1.00/1.00 & 44.7 / 0 / \texttt{32007}:100 & --- & --- \\
+  & \texttt{int8} & 1.00/1.00/0.09 & 91.4 / 91 / \texttt{32000}:9 & 1.00/1.00/1.00 & 44.7 / 0 / \texttt{32007}:100 & $+0.0900$ & $[+0.0400, +0.1500]$ \\
+  & \texttt{nf4}  & 1.00/1.00/1.00 & 45.7 / 0 / \texttt{32000}:100 & 1.00/1.00/1.00 & 44.7 / 0 / \texttt{32007}:100 & $\mathbf{+1.0000}$ & $[+1.0000, +1.0000]$ \\
+  & \texttt{fp4}  & 0.34/0.34/0.34 & 55.9 / 20 / \texttt{32000}:80 & 0.34/0.34/0.34 & 51.9 / 13 / \texttt{32007}:87 & $\mathbf{+1.0000}$ & $[+1.0000, +1.0000]$ \\
+\midrule
+\multirow{4}{*}{\texttt{KV-STRICT}}
+  & \texttt{fp16} & 1.00/1.00/1.00 & 25.9 / 0 / \texttt{32000}:100 & 1.00/1.00/1.00 & 24.9 / 0 / \texttt{32007}:100 & --- & --- \\
+  & \texttt{int8} & 1.00/1.00/1.00 & 25.9 / 0 / \texttt{32000}:100 & 1.00/1.00/1.00 & 24.9 / 0 / \texttt{32007}:100 & $+0.0000$ & $[+0.0000, +0.0000]$ \\
+  & \texttt{nf4}  & 1.00/1.00/1.00 & 25.9 / 0 / \texttt{32000}:100 & 1.00/1.00/1.00 & 24.9 / 0 / \texttt{32007}:100 & $+0.0000$ & $[+0.0000, +0.0000]$ \\
+  & \texttt{fp4}  & 0.88/0.87/0.86 & 34.9 / 13 / \texttt{32000}:87 & 0.88/0.87/0.86 & 33.0 / 4 / \texttt{32007}:96 & $+0.0000$ & $[+0.0000, +0.0000]$ \\
+\midrule
+\multirow{4}{*}{\texttt{TOOL-CALL}}
+  & \texttt{fp16} & 1.00/1.00/0.01 & 95.3 / 99 / \texttt{32000}:1 & 1.00/1.00/1.00 & 32.9 / 0 / \texttt{32007}:100 & --- & --- \\
+  & \texttt{int8} & 1.00/1.00/0.85 & 42.9 / 15 / \texttt{32000}:85 & 1.00/1.00/1.00 & 32.9 / 0 / \texttt{32007}:100 & $\mathbf{+0.8400}$ & $[+0.7700, +0.9100]$ \\
+  & \texttt{nf4}  & 1.00/1.00/1.00 & 33.9 / 0 / \texttt{32000}:100 & 1.00/1.00/1.00 & 32.9 / 0 / \texttt{32007}:100 & $\mathbf{+0.9900}$ & $[+0.9700, +1.0000]$ \\
+  & \texttt{fp4}  & 1.00/1.00/0.98 & 35.2 / 2 / \texttt{32000}:98 & 1.00/1.00/0.98 & 33.0 / 0 / \texttt{32007}:100 & $\mathbf{+0.9900}$ & $[+0.9700, +1.0000]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Exp~A \& B: Boundary vs.\ Non-Boundary Post-Softmax Shifts and Saturation (\texttt{QFD3-P03})}
+
+Table~\ref{tab:exp_b_bvc} summarizes the item-clustered boundary-versus-control post-softmax probability shifts ($n=300$ items per model) alongside \texttt{fp16} baseline saturation rates. Under \texttt{nf4}, two of three models satisfy the pre-registered criterion with both item-clustered bootstrap 95\% CIs strictly above zero and paired sign-flip permutation Holm-corrected $p = 0.0003$: \texttt{Qwen2.5-3B} ($+0.0679$, 95\% CI $[+0.0530, +0.0816]$, Wilcoxon $z=+6.77$) and \texttt{Phi-3.5-mini} ($+0.0023$, $[+0.0018, +0.0029]$, $z=+13.01$). Alternative 4-bit \texttt{fp4} quantization replicates the exact same sign pattern across all three models, amplifying the \texttt{Qwen2.5-3B} boundary contrast to $+0.1476$ ($[+0.1223, +0.1728]$, Holm $p=0.0003$, $z=+14.73$).
+
+Crucially, the \texttt{fp16} saturation audit explains the cross-model heterogeneity:
+\begin{itemize}
+    \item \texttt{Qwen2.5-7B} is \textbf{100.0\% saturated} ($P \ge 0.999$, mean $1.0000$) at boundary positions across all three tasks, leaving zero headroom for boundary probability drift, whereas its \texttt{KV-STRICT-CLEAN} non-boundary control position (\texttt{REGION=}) is unsaturated ($60.0\%$ at $P \ge 0.99$, mean $0.8807$). Consequently, \texttt{Qwen2.5-7B} exhibits a negative contrast ($-0.0817$ in \texttt{nf4}, $-0.0391$ in \texttt{fp4}; Holm 1-sided $p=1.0000$, Wilcoxon $z=-8.38$ and $-9.17$).
+    \item \texttt{Phi-3.5-mini} is $92.2\%$ saturated ($P \ge 0.99$) at boundary positions overall ($100.0\%$ on \texttt{KV-STRICT-CLEAN} and \texttt{TOOL-CALL-CLEAN}, $69.0\%$ on \texttt{JSON-EXT-CLEAN}), explaining why its statistically significant contrast has a small absolute magnitude ($+0.0023$).
+    \item \texttt{Qwen2.5-3B} is genuinely unsaturated at \texttt{KV-STRICT-CLEAN} boundary positions (mean $P = 0.6711$, $50.0\%$ at $P \ge 0.99$), where quantization induces substantial delimiter-probability drift.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Experiment~A \& B: Boundary vs.\ Non-Boundary Control Post-Softmax Probability Shifts $|\Delta P|$ ($n=300$ items per model, \texttt{proper\_eos}) with Item-Clustered Bootstrap 95\% CI ($B=2{,}000$), Paired Sign-Flip Permutation 1-Sided Holm $p$ ($B=10{,}000$), Wilcoxon $z$, and \texttt{fp16} Boundary Saturation ($P \ge 0.99$).}
+\label{tab:exp_b_bvc}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Quant & Model & Boundary $|\Delta P|$ & Control $|\Delta P|$ & Diff (B$-$C) & Bootstrap 95\% CI & Holm Perm $p$ & Wilcoxon $z$ & \texttt{fp16} B-Sat \\
+\midrule
+\texttt{nf4} & \texttt{phi35\_mini} & 0.0023 & 0.0000 & $\mathbf{+0.0023}$ & $[+0.0018, +0.0029]$ & $\mathbf{0.0003}$ & $+13.01$ & 92.2\% \\
+\texttt{nf4} & \texttt{qwen25\_3b}  & 0.0681 & 0.0002 & $\mathbf{+0.0679}$ & $[+0.0530, +0.0816]$ & $\mathbf{0.0003}$ & $+6.77$  & 75.0\% \\
+\texttt{nf4} & \texttt{qwen25\_7b}  & 0.0000 & 0.0817 & $-0.0817$          & $[-0.1057, -0.0585]$ & $1.0000$          & $-8.38$  & 100.0\% \\
+\midrule
+\texttt{fp4} & \texttt{phi35\_mini} & 0.0024 & 0.0001 & $\mathbf{+0.0023}$ & $[+0.0016, +0.0031]$ & $\mathbf{0.0003}$ & $+13.60$ & 92.2\% \\
+\texttt{fp4} & \texttt{qwen25\_3b}  & 0.1488 & 0.0012 & $\mathbf{+0.1476}$ & $[+0.1223, +0.1728]$ & $\mathbf{0.0003}$ & $+14.73$ & 75.0\% \\
+\texttt{fp4} & \texttt{qwen25\_7b}  & 0.0000 & 0.0391 & $-0.0391$          & $[-0.0582, -0.0235]$ & $1.0000$          & $-9.17$  & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Coupling to Free Generation, Outlier Diagnosis, and FP4 Semantic Decomposition (\texttt{QFD3-P04})}
+
+Across the $30$ \texttt{proper\_eos} (run, task) cells, $7$ cells met the pre-registered variance threshold ($\ge 10$ passes and $\ge 10$ failures; Table~\ref{tab:p04_coupling}). Four cells achieved statistically significant positive point-biserial correlation after 7-cell Holm--Bonferroni permutation correction ($B=10{,}000$), led by \texttt{Qwen2.5-3B} \texttt{KV-STRICT-CLEAN} in \texttt{fp16} ($r = +0.9506$, $\rho = +0.8448$, Holm $p = 0.0007$) and \texttt{nf4} ($r = +0.7469$, $\rho = +0.6366$, Holm $p = 0.0007$), plus \texttt{Qwen2.5-7B} \texttt{nf4} \texttt{KV-STRICT-CLEAN} ($r = +0.3030$, $\rho = +0.3091$, Holm $p = 0.0108 / 0.0144$).
+
+Two anomalies in the remaining \texttt{fp4} cells illustrate why single-metric summaries are insufficient:
+\begin{enumerate}
+    \item \textbf{Pearson--Spearman Sign Reversal on \texttt{Qwen2.5-3B} \texttt{fp4} \texttt{JSON-EXT-CLEAN} ($r=+0.3900$ vs.\ $\rho=-0.1593$).} The boundary probability distribution is heavily left-skewed ($\min=0.0326$, $Q_1=0.9974$, $\mathrm{median}=0.9981$, $\max=0.9996$). All $16$ items in the low-probability tail ($P < 0.90$) failed ($0/16$ pass), driving the positive Pearson correlation ($r=+0.3900$, Holm $p=0.0007$). By contrast, the remaining $84$ items were saturated at $P \ge 0.99$ ($47$ pass, $37$ fail), yielding a non-significant rank correlation ($\rho=-0.1593$, Holm $p=0.2258$); excluding the $16$ tail items flips both metrics to $r=-0.6133$, $\rho=-0.5988$.
+    \item \textbf{FP4 Semantic Corruption Driving Negative Correlation on \texttt{Phi-3.5-mini} \texttt{fp4} \texttt{JSON-EXT-CLEAN} ($r=-0.5916$).} Our 4-way error decomposition reveals $34$ \texttt{strict\_pass} items (mean $P_{\mathrm{boundary}} = 0.9755$), $0$ \texttt{wrapper\_or\_verbosity\_drift}, $0$ \texttt{delimiter\_drop\_drift}, and $66$ \texttt{semantic\_or\_syntax\_failure} items (mean $P_{\mathrm{boundary}} = 0.9940$). Of those $66$ failures, $64$ are valid-schema JSON objects with corrupted field values (\textbf{59 \texttt{date\_mismatch}}, $18$ \texttt{amount\_mismatch}, $5$ \texttt{id\_mismatch}), plus $1$ parse error and $1$ key mismatch. Similarly, failures in \texttt{Phi-3.5-mini} \texttt{fp4} \texttt{KV-STRICT-CLEAN} ($12/14$ fails) and \texttt{Qwen2.5-3B} \texttt{fp4} \texttt{KV-STRICT-CLEAN} ($23/31$ fails) are dominated by missing/unparseable KV fields rather than comma omission ($1$ and $0$ \texttt{delim\_drop}, respectively). Thus, \texttt{FP4} degrades \emph{semantic content} while remaining highly confident at the closing boundary token.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Coupling Between Teacher-Forcing Boundary Probability $P_{\mathrm{boundary}}$ and Free-Generation Compliance Across All 7 Qualifying \texttt{proper\_eos} Cells ($\ge 10$ Pass and $\ge 10$ Fail), with 7-Cell Holm--Bonferroni Permutation $p$-Values ($B=10{,}000$).}
+\label{tab:p04_coupling}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Run & Task (Axis) & Pass / Fail & Pearson $r$ & Bootstrap 95\% CI & Holm $p(r)$ & Spearman $\rho$ & Holm $p(\rho)$ \\
+\midrule
+\texttt{qwen25\_3b\_fp16} & \texttt{KV-STRICT} (\texttt{syn}) & 39 / 61 & $\mathbf{+0.9506}$ & $[+0.9301, +0.9693]$ & $\mathbf{0.0007}$ & $+0.8448$ & $\mathbf{0.0007}$ \\
+\texttt{qwen25\_3b\_nf4}  & \texttt{KV-STRICT} (\texttt{syn}) & 21 / 79 & $\mathbf{+0.7469}$ & $[+0.6165, +0.8567]$ & $\mathbf{0.0007}$ & $+0.6366$ & $\mathbf{0.0007}$ \\
+\texttt{qwen25\_3b\_fp4}  & \texttt{JSON-EXT} (\texttt{str})  & 47 / 53 & $\mathbf{+0.3900}$ & $[+0.2899, +0.4944]$ & $\mathbf{0.0007}$ & $-0.1593$ & $0.2258$ \\
+\texttt{qwen25\_7b\_nf4}  & \texttt{KV-STRICT} (\texttt{syn}) & 63 / 37 & $\mathbf{+0.3030}$ & $[+0.1326, +0.4489]$ & $\mathbf{0.0108}$ & $+0.3091$ & $\mathbf{0.0144}$ \\
+\texttt{qwen25\_3b\_fp4}  & \texttt{KV-STRICT} (\texttt{syn}) & 77 / 23 & $-0.1017$          & $[-0.1857, -0.0668]$ & $0.4981$          & $-0.2643$ & $0.0264$ \\
+\texttt{phi35\_mini\_fp4} & \texttt{KV-STRICT} (\texttt{syn}) & 87 / 13 & $-0.1090$          & $[-0.1997, -0.0145]$ & $0.4981$          & $-0.1191$ & $0.2404$ \\
+\texttt{phi35\_mini\_fp4} & \texttt{JSON-EXT} (\texttt{str})  & 34 / 66 & $-0.5916$          & $[-0.7090, -0.4564]$ & $\mathbf{0.0007}$ & $-0.6370$ & $\mathbf{0.0007}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ============================================================================
+\section{Practical Guidelines and Limitations}
+% ============================================================================
+
+\paragraph{Checklist for Quantization Structured-Output Benchmarks.}
+\begin{enumerate}
+    \item \textbf{Pass all official chat stop-token IDs explicitly.} Never rely on a scalar \texttt{tokenizer.eos\_token\_id} when benchmarking chat-tuned checkpoints; verify the full EOS/EOT set from both \texttt{generation\_config} and chat-template special tokens.
+    \item \textbf{Report stop-reason telemetry alongside accuracy.} Always log \texttt{stop\_token\_id} frequencies, \texttt{hit\_max\_new\_tokens} rates, and mean generation length so truncation artifacts cannot masquerade as model quality differences.
+    \item \textbf{Evaluate along 3 nested axes ($\text{Strict} \subset \text{Syntax} \subset \text{Value}$).} Reporting only strict compliance conflates semantic corruption (e.g., \texttt{FP4} date mismatches), delimiter omission, and trailing-verbosity loops.
+    \item \textbf{Audit input templates for competing identifiers.} Verify that gold outputs pass the strict scorer at $100\%$ and inspect \texttt{fp16} baseline errors for prompt ambiguity before interpreting quantized deltas.
+\end{enumerate}
+
+\paragraph{Limitations.}
+Our findings are bounded by five explicit limitations: (i) all benchmarks are synthetic single-line structured tasks (\texttt{JSON-EXT}, \texttt{KV-STRICT}, \texttt{TOOL-CALL}) rather than multi-turn agentic workflows; (ii) Cycle~03 covers two model families (\texttt{Phi-3.5} and \texttt{Qwen2.5}) on a single inference stack (\texttt{transformers} + \texttt{bitsandbytes}); (iii) boundary logit--compliance analyses (\texttt{QFD3-P04}) are observational correlations and do not establish internal circuit causality; (iv) \texttt{FP4} exhibits severe semantic degradation ($34\%$ \texttt{value\_ok} on \texttt{Phi-3.5-mini} \texttt{JSON-EXT-CLEAN}), underscoring that 4-bit format choice strongly affects content fidelity; and (v) as noted in Section~5, raw generated token-ID sequences were not stored, so post-\texttt{<|end|>} transition dynamics under \texttt{legacy\_eos} remain inferred from stop-token counts and $+1.0$-token length offsets rather than directly observed.
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+
+Apparent gains from post-training quantization on structured generation benchmarks can be large, statistically extreme, and entirely illusory. By combining a controlled $2 \times 4$ stop-token factorial experiment, matched-prefix post-softmax boundary-versus-control probing, and a 3-axis nested evaluation protocol, we demonstrated that a $+78$ pp apparent \texttt{NF4} gain on \texttt{Phi-3.5-mini} is a stop-token $\times$ quantization interaction artifact (DiD $+1.0000$ / $+0.9900$), while uncovering genuine, model- and saturation-dependent boundary probability shifts in \texttt{Qwen2.5-3B} that strongly predict free-generation compliance. Adopting multi-EOS telemetry, 3-axis scoring, and append-only pre-registration provides a practical defense against measurement artifacts in quantized LLM evaluation.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ============================================================================
+\appendix
+\section{Raw Log Integrity Audit, Pre-Registered Predictions, and Reproduction}
+% ============================================================================
+
+\begin{table}[h]
+\centering
+\caption{Summary of Automated Raw Log Integrity Verification Across All 35 Runs (\texttt{results/paper\_cpu\_polish.json}). Every file matches its locked \texttt{pinned\_revision}, \texttt{dataset\_sha256}, and exact \texttt{prompt\_id} set with 0 duplicates, 0 missing IDs, and 0 extra IDs.}
+\label{tab:integrity}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Cycle & Runs & Hardware GPU & Free-Gen / Run & Total Free-Gen & Total TF Probes & Integrity Status \\
+\midrule
+Cycle~01 & 12 & A100-SXM4-40GB & 600 & 7,200 & 0 & \textbf{12/12 PASS} \\
+Cycle~02 & 9  & A100-SXM4-80GB & 400 & 3,600 & 4,950 & \textbf{9/9 PASS} \\
+Cycle~03 & 14 & A100-SXM4-80GB & 300 & 4,200 & 7,000 & \textbf{14/14 PASS} \\
+\midrule
+\textbf{Total} & \textbf{35} & Single-GPU / Cycle & --- & \textbf{15,000} & \textbf{11,950} & \textbf{35/35 PASS} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Complete Append-Only History of Pre-Registered Predictions Across Cycles~01--03.}
+\label{tab:predictions}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cycle & Prediction IDs & Official Append-Only Verdicts \\
+\midrule
+Cycle~01 & \texttt{QFD-P01..P04}  & \texttt{P01=SUPPORTED, P02=FALSIFIED, P03=FALSIFIED, P04=SUPPORTED} \\
+Cycle~02 & \texttt{QFD2-P01..P04} & \texttt{P01=SUPPORTED, P02=SUPPORTED, P03=FALSIFIED, P04=FALSIFIED} \\
+Cycle~03 & \texttt{QFD3-P01..P04} & \texttt{P01=SUPPORTED, P02=SUPPORTED, P03=SUPPORTED, P04=SUPPORTED} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproduction Commands.}
+From the repository root, all CPU scoring, pre-publication audits, and automated paper-number verification can be reproduced deterministically without a GPU:
+\begin{verbatim}
+python tests/test_scoring.py
+python tests/test_scoring_v2.py
+python experiments/evaluate_cycle03.py \
+    --out-json results/cycle03_evaluation_results.json \
+    --out-md results/cycle03_summary.md
+python experiments/polish_cycle03_for_paper.py
+python experiments/verify_paper_numbers.py
+\end{verbatim}
+
+\end{document}
