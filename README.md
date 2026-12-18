@@ -37,6 +37,8 @@ An append-only, pre-registered empirical study of post-training quantization (`f
 
 ## Preprint Manuscript
 
+- **Compiled Preprint PDF**: [paper/main.pdf](https://github.com/genta2223/llm-quant-format-drift/blob/main/paper/main.pdf) (9 pages, compiled via Tectonic 0.17.0)
+- **GitHub Release (`v1.0-preprint`)**: [v1.0-preprint Release](https://github.com/genta2223/llm-quant-format-drift/releases/tag/v1.0-preprint)
 - **LaTeX Source (Overleaf-ready, `pdflatex + bibtex`)**: [`paper/main.tex`](paper/main.tex)
 - **Bibliography**: [`paper/references.bib`](paper/references.bib)
 - **Automated Number Verification**: [`experiments/verify_paper_numbers.py`](experiments/verify_paper_numbers.py) cross-checks **34/34** quantitative figures in `paper/main.tex` directly against the single-source JSON artifacts in `results/`.
